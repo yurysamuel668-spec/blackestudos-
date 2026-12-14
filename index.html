@@ -67,6 +67,93 @@
       }
     }
   </style>
+  <!-- Esconde o selo "Powered by Netlify" -->
+  <style id="hide-netlify-badge">
+    a[href*="netlify.com"],
+    a[href*="netlify.app/?utm"],
+    [id*="netlify-badge" i],
+    [class*="netlify-badge" i],
+    [id*="netlify-built" i],
+    [class*="netlify-built" i],
+    [aria-label*="netlify" i],
+    [title*="netlify" i],
+    netlify-badge,
+    netlify-built-with {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+  </style>
+  <script>
+    (function () {
+      var SELECTOR = [
+        'a[href*="netlify.com"]',
+        '[id*="netlify-badge" i]',
+        '[class*="netlify-badge" i]',
+        '[id*="netlify-built" i]',
+        '[class*="netlify-built" i]',
+        '[aria-label*="netlify" i]',
+        '[title*="netlify" i]',
+        'netlify-badge',
+        'netlify-built-with'
+      ].join(',');
+
+      function isBadge(el) {
+        if (!el || el.nodeType !== 1) return false;
+        try { if (el.matches(SELECTOR)) return true; } catch (e) {}
+        var tag = el.tagName.toLowerCase();
+        if (tag.indexOf('netlify') !== -1) return true;
+        // Elementos fixos/flutuantes cujo texto menciona Netlify
+        var text = (el.textContent || '').toLowerCase();
+        if (text.indexOf('netlify') !== -1 && text.length < 80) {
+          var pos = window.getComputedStyle(el).position;
+          if (pos === 'fixed' || pos === 'sticky' || pos === 'absolute') return true;
+        }
+        return false;
+      }
+
+      function removeBadge(el) {
+        // Remove também o contêiner fixo que envolve o selo
+        var target = el;
+        var parent = el.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+          var t = (parent.textContent || '').trim().toLowerCase();
+          if (t.length < 80 && t.indexOf('netlify') !== -1) { target = parent; parent = parent.parentElement; }
+          else break;
+        }
+        target.remove();
+      }
+
+      function scan(root) {
+        if (!root || !root.querySelectorAll) return;
+        if (isBadge(root)) { removeBadge(root); return; }
+        root.querySelectorAll(SELECTOR).forEach(removeBadge);
+        root.querySelectorAll('*').forEach(function (el) {
+          if (el.tagName.toLowerCase().indexOf('netlify') !== -1) removeBadge(el);
+          if (el.shadowRoot) scan(el.shadowRoot);
+        });
+      }
+
+      var observer = new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) {
+          m.addedNodes.forEach(function (node) { if (node.nodeType === 1) scan(node); });
+        });
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+
+      document.addEventListener('DOMContentLoaded', function () { scan(document.body); });
+      window.addEventListener('load', function () {
+        scan(document.body);
+        // Verificações extras para selos injetados com atraso
+        setTimeout(function () { scan(document.body); }, 1000);
+        setTimeout(function () { scan(document.body); }, 3000);
+      });
+    })();
+  </script>
 </head>
 <body class="bg-black text-white min-h-screen selection:bg-white selection:text-black">
 
