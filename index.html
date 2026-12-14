@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Black Estudos — Concursos Militares</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #000000;
+      color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    /* Scrollbar monocromática tática */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #FFFFFF; border-radius: 9999px; }
+    /* Utilitários de borda e contraste puro Preto & Branco */
+    .bw-card {
+      background-color: #080808;
+      border: 1px solid #262626;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .bw-card:hover {
+      border-color: #FFFFFF;
+    }
+    .bw-btn-primary {
+      background-color: #FFFFFF;
+      color: #000000;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+    .bw-btn-primary:hover {
+      background-color: #E5E5E5;
+      transform: translateY(-1px);
+    }
+    .bw-btn-outline {
+      background-color: #000000;
+      color: #FFFFFF;
+      border: 1px solid #FFFFFF;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .bw-btn-outline:hover {
+      background-color: #FFFFFF;
+      color: #000000;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-exam-area, #print-exam-area * { visibility: visible; }
+      #print-exam-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen selection:bg-white selection:text-black">
+
+  <!-- TOAST / CAIXA DE MENSAGEM CUSTOMIZADA (SEM ALERT) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL GENÉRICO (AJUDA PASSO A PASSO + IA / SIMULADO / EXPORTAÇÃO) -->
+  <div id="custom-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="bg-[#080808] border-2 border-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/20 bg-black">
+        <div class="flex items-center gap-3">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-white"></span>
+          <h3 id="modal-title" class="text-base sm:text-lg font-black uppercase tracking-wider text-white">Detalhe Tático</h3>
+        </div>
+        <button onclick="closeModal()" class="px-3 py-1.5 rounded-lg border border-white text-xs font-extrabold uppercase tracking-wider hover:bg-white hover:text-black transition">
+          Fechar [ESC]
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-4 text-sm leading-relaxed text-white"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PORTAL DE ENTRADA (CADASTRO / LOGIN / ACESSO EXCLUSIVO DO DONO)    -->
+  <!-- ===================================================================== -->
+  <section id="auth-portal" class="min-h-screen flex flex-col justify-between bg-black text-white relative">
+    <!-- Cabeçalho mínimo do Portal -->
+    <header class="w-full border-b border-white/15 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- LOGO CORVO SVG -->
+        <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Símbolo Corvo Black Estudos">
+            <path d="M54 14L43 18C39 12 31 10 24 13C17 16 13 23 11 31L6 48L18 42L22 52L29 41L44 43L37 31C42 29 46 25 48 20L58 17L54 14Z" fill="#000000"/>
+            <circle cx="42" cy="18" r="2" fill="#FFFFFF"/>
+            <path d="M16 34L33 25" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="block text-sm sm:text-base font-black tracking-widest uppercase">BLACK ESTUDOS</span>
+          <span class="block text-[10px] sm:text-xs font-bold tracking-[0.25em] text-white/70 uppercase">Concursos Militares</span>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs font-mono-tech uppercase tracking-wider border border-white/30 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+        <span>Sistema Tático Operacional</span>
+      </div>
+    </header>
+
+    <!-- Conteúdo Central do Portal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Coluna Esquerda: Manifesto & Trilhas -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white text-xs font-extrabold uppercase tracking-widest">
+          <span>Preparação de Alta Performance</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08]">
+          Disciplina não negocia com a zona de conforto.
+        </h1>
+
+        <p class="text-white/80 text-base sm:text-lg max-w-2xl leading-relaxed">
+          Plataforma tática integrada para aprovação nas carreiras policiais e militares. Videoaulas, questões no padrão das bancas, Caderno de Erros inteligente, provas anteriores e Tutor IA em um único QG.
+        </p>
+
+        <!-- Badges das 7 Trilhas -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase tracking-widest text-white/60">Trilhas Operacionais Disponíveis:</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-white text-black text-xs font-black tracking-wider">PRF</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white text-black text-xs font-black tracking-wider">PF</span>
+            <span class="px-3 py-1.5 rounded-lg border border-white text-white text-xs font-extrabold tracking-wider">EPCAR</span>
+            <span class="px-3 py-1.5 rounded-lg border border-white text-white text-xs font-extrabold tracking-wider">COLÉGIO NAVAL</span>
+            <span class="px-3 py-1.5 rounded-lg border border-white text-white text-xs font-extrabold tracking-wider">PM</span>
+            <span class="px-3 py-1.5 rounded-lg border border-white text-white text-xs font-extrabold tracking-wider">PMMA</span>
+            <span class="px-3 py-1.5 rounded-lg border border-white text-white text-xs font-extrabold tracking-wider">BOMBEIROS MILITARES</span>
+          </div>
+        </div>
+
+        <!-- Mini Métricas Visuais -->
+        <div class="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+          <div class="p-3.5 rounded-xl border border-white/25 bg-[#080808]">
+            <div class="text-xl sm:text-2xl font-black font-mono-tech">07</div>
+            <div class="text-[11px] uppercase tracking-wider text-white/70 font-semibold">Carreiras Alvo</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-white/25 bg-[#080808]">
+            <div class="text-xl sm:text-2xl font-black font-mono-tech">100%</div>
+            <div class="text-[11px] uppercase tracking-wider text-white/70 font-semibold">Nativo na Plataforma</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-white/25 bg-[#080808]">
+            <div class="text-xl sm:text-2xl font-black font-mono-tech">IA + QG</div>
+            <div class="text-[11px] uppercase tracking-wider text-white/70 font-semibold">Tutor & Erros</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Box de Cadastro / Login -->
+      <div class="lg:col-span-5">
+        <div class="bg-[#080808] border-2 border-white rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <!-- Abas Entrar / Criar Conta -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black border border-white/25 mb-6">
+            <button id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wider bg-white text-black transition">
+              Entrar
+            </button>
+            <button id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wider text-white hover:bg-white/10 transition">
+              Criar Conta
+            </button>
+          </div>
+
+          <!-- Formulário de Login -->
+          <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">E-mail de Acesso</label>
+              <input id="login-email" type="email" required placeholder="seuemail@exemplo.com"
+                class="w-full px-4 py-3 rounded-xl bg-black border border-white/40 text-white placeholder-white/40 focus:outline-none focus:border-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Senha</label>
+              <input id="login-password" type="password" required placeholder="••••••••"
+                class="w-full px-4 py-3 rounded-xl bg-black border border-white/40 text-white placeholder-white/40 focus:outline-none focus:border-white text-sm" />
+            </div>
+            <div id="auth-error-box" class="hidden p-3 rounded-xl border border-white bg-white/10 text-xs font-bold text-white"></div>
+            <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-xl bw-btn-primary text-sm uppercase tracking-widest mt-2 cursor-pointer">
+              Acessar QG de Estudos
+            </button>
+            <p class="text-[11px] text-white/60 text-center pt-1">
+              Acesso exclusivo administrativo autenticado automaticamente para o proprietário da plataforma.
+            </p>
+          </form>
+
+          <!-- Formulário de Cadastro -->
+          <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Nome Completo / Guerra</label>
+              <input id="reg-name" type="text" required placeholder="Ex: Sd. Lucas Almeida"
+                class="w-full px-4 py-3 rounded-xl bg-black border border-white/40 text-white placeholder-white/40 focus:outline-none focus:border-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">E-mail</label>
+              <input id="reg-email" type="email" required placeholder="aluno@exemplo.com"
+                class="w-full px-4 py-3 rounded-xl bg-black border border-white/40 text-white placeholder-white/40 focus:outline-none focus:border-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Criar Senha (mín. 6 caracteres)</label>
+              <input id="reg-password" type="password" minlength="6" required placeholder="••••••••"
+                class="w-full px-4 py-3 rounded-xl bg-black border border-white/40 text-white placeholder-white/40 focus:outline-none focus:border-white text-sm" />
+            </div>
+            <button type="submit" id="reg-submit-btn" class="w-full py-3.5 rounded-xl bw-btn-primary text-sm uppercase tracking-widest mt-2 cursor-pointer">
+              Cadastrar e Iniciar Missão
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-white/15 px-6 py-4 text-center text-xs text-white/50">
+      BLACK ESTUDOS — CONCURSOS MILITARES • TODOS OS DIREITOS RESERVADOS
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. AMBIENTE PRINCIPAL LOGADO (CRONÔMETRO FIXO + NAVEGAÇÃO + MÓDULOS)  -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col bg-black text-white">
+
+    <!-- BARRA FIXA NO TOPO — CRONÔMETRO DE ESTUDOS & ACUMULADO -->
+    <header class="sticky top-0 z-50 bg-black/95 backdrop-blur-md border-b-2 border-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Marca + Identificação do Usuário -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M54 14L43 18C39 12 31 10 24 13C17 16 13 23 11 31L6 48L18 42L22 52L29 41L44 43L37 31C42 29 46 25 48 20L58 17L54 14Z" fill="#000000"/>
+              <circle cx="42" cy="18" r="2" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-black uppercase tracking-wider">BLACK ESTUDOS</span>
+              <span id="owner-badge" class="hidden px-2 py-0.5 rounded bg-white text-black text-[10px] font-black uppercase tracking-widest">DONO / COMANDO</span>
+            </div>
+            <p id="header-user-info" class="text-[11px] text-white/70 truncate max-w-[180px] sm:max-w-xs">Carregando operador...</p>
+          </div>
+        </div>
+
+        <!-- CONTADOR FIXO DE ESTUDOS (SESSÃO ATIVA + TOTAL ACUMULADO) -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4 bg-[#0A0A0A] border border-white/40 rounded-xl px-3 py-1.5">
+          <!-- Sessão Ativa -->
+          <div class="flex items-center gap-2">
+            <span id="timer-pulse-dot" class="w-2 h-2 rounded-full bg-white/30"></span>
+            <div>
+              <span class="block text-[9px] uppercase tracking-widest text-white/60 font-bold">Sessão Ativa</span>
+              <span id="active-timer-display" class="font-mono-tech text-sm sm:text-base font-black text-white">00:00:00</span>
+            </div>
+          </div>
+
+          <!-- Botões Iniciar / Pausar / Salvar -->
+          <div class="flex items-center gap-1.5">
+            <button id="btn-timer-start" onclick="startStudyTimer()" class="px-2.5 py-1.5 rounded-lg bg-white text-black text-[11px] font-black uppercase tracking-wider hover:bg-white/85 transition cursor-pointer">
+              Iniciar
+            </button>
+            <button id="btn-timer-pause" onclick="pauseStudyTimer()" class="px-2.5 py-1.5 rounded-lg border border-white text-white text-[11px] font-bold uppercase tracking-wider hover:bg-white hover:text-black transition cursor-pointer">
+              Pausar
+            </button>
+            <button id="btn-timer-save" onclick="saveStudyProgress()" class="px-2.5 py-1.5 rounded-lg border border-white/60 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-white hover:text-black transition cursor-pointer" title="Salvar sessão no total acumulado">
+              Salvar
+            </button>
+          </div>
+
+          <div class="h-6 w-px bg-white/20 hidden sm:block"></div>
+
+          <!-- Total Acumulado -->
+          <div>
+            <span class="block text-[9px] uppercase tracking-widest text-white/60 font-bold">Total Acumulado</span>
+            <span id="total-hours-display" class="font-mono-tech text-sm sm:text-base font-black text-white">0.00 h</span>
+          </div>
+        </div>
+
+        <!-- Botão Sair -->
+        <button onclick="handleLogout()" class="px-3 py-2 rounded-xl border border-white/40 hover:border-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+          Sair
+        </button>
+      </div>
+
+      <!-- MENU DE NAVEGAÇÃO PRINCIPAL + SELETOR DE TRILHA -->
+      <div class="border-t border-white/15 bg-[#050505]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <!-- Abas de Navegação -->
+          <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar" id="main-nav-tabs">
+            <button onclick="switchMainTab('dashboard')" data-tab="dashboard" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-white text-black whitespace-nowrap cursor-pointer">
+              QG & Mentalidade
+            </button>
+            <button onclick="switchMainTab('videoaulas')" data-tab="videoaulas" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap cursor-pointer">
+              Videoaulas
+            </button>
+            <button onclick="switchMainTab('questoes')" data-tab="questoes" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap cursor-pointer">
+              Questões Nativas
+            </button>
+            <button onclick="switchMainTab('erros')" data-tab="erros" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span>Caderno de Erros</span>
+              <span id="nav-error-count" class="px-1.5 py-0.2 rounded-full bg-white text-black text-[10px] font-black">0</span>
+            </button>
+            <button onclick="switchMainTab('provas')" data-tab="provas" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap cursor-pointer">
+              Provas Anteriores
+            </button>
+            <button onclick="switchMainTab('ranking')" data-tab="ranking" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap cursor-pointer">
+              Ranking & Bônus
+            </button>
+            <button onclick="switchMainTab('ia')" data-tab="ia" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap cursor-pointer">
+              Tutor IA & Plano
+            </button>
+            <!-- ABA EXCLUSIVA DO DONO (OCULTA PARA ALUNOS) -->
+            <button id="nav-tab-owner" onclick="switchMainTab('owner')" data-tab="owner" class="hidden nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider border border-white text-white hover:bg-white hover:text-black whitespace-nowrap cursor-pointer">
+              ★ Painel Central do Dono
+            </button>
+          </nav>
+
+          <!-- Filtro Global de Trilha Militar -->
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] uppercase tracking-widest text-white/60 font-bold">Trilha:</span>
+            <select id="global-track-filter" onchange="changeGlobalTrack(this.value)" class="bg-black border border-white rounded-lg px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white focus:outline-none cursor-pointer">
+              <option value="TODAS">Todas as Carreiras</option>
+              <option value="PRF">PRF</option>
+              <option value="PF">PF</option>
+              <option value="EPCAR">EPCAR</option>
+              <option value="Colégio Naval">Colégio Naval</option>
+              <option value="PM">PM</option>
+              <option value="PMMA">PMMA</option>
+              <option value="Bombeiros Militares">Bombeiros Militares</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ÁREA DE CONTEÚDO DINÂMICO -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+      <!-- =============================================================== -->
+      <!-- ABA 1: QG & CAPA DE MENTALIDADE (CADAR) + VISÃO GERAL           -->
+      <!-- =============================================================== -->
+      <section id="tab-dashboard" class="space-y-8">
+        <!-- Aviso Oficial do Comando (sincronizado com Firestore) -->
+        <div id="command-announcement-banner" class="p-4 rounded-2xl border border-white bg-[#0A0A0A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded bg-white text-black text-[10px] font-black uppercase tracking-widest shrink-0">Ordem do Dia</span>
+            <p id="announcement-text" class="text-xs sm:text-sm font-semibold text-white">
+              Mantenha o cronômetro ativo durante cada bloco de estudo. Errar no treino evita a reprovação na prova: revise seu Caderno de Erros diariamente.
+            </p>
+          </div>
+          <span class="text-[11px] font-mono-tech text-white/60 shrink-0">BLACK ESTUDOS QG</span>
+        </div>
+
+        <!-- CAPA / BANNER DE MENTALIDADE & REFERÊNCIA EM VÍDEO (SOLDADO CADAR) -->
+        <div class="rounded-2xl border-2 border-white bg-[#060606] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Texto de Mentalidade -->
+          <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-black text-[11px] font-black uppercase tracking-widest">
+                <span>Mentalidade & Doutrina</span>
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
+                "Você não quer o suficiente enquanto esperar o vento soprar."
+              </h2>
+              <p class="text-sm sm:text-base text-white/80 leading-relaxed">
+                Inspirado na doutrina de <strong>Cadar</strong>: na calmaria, quem vence é quem pega os remos e cria o próprio desconforto. Abaixe o ego, abrace o processo diário, erre rápido nos simulados e corrija cada falha até a farda.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div class="p-3 rounded-xl border border-white/25 bg-black">
+                  <div class="text-xs font-black uppercase tracking-wider">01. Reme na Calmaria</div>
+                  <p class="text-xs text-white/70 mt-1">Não dependa de motivação. Ligue o cronômetro e cumpra a meta diária.</p>
+                </div>
+                <div class="p-3 rounded-xl border border-white/25 bg-black">
+                  <div class="text-xs font-black uppercase tracking-wider">02. Ego Zero nos Erros</div>
+                  <p class="text-xs text-white/70 mt-1">Cada questão errada vai direto para o Caderno de Erros para domínio total.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchMainTab('questoes')" class="px-5 py-3 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+                Resolver Questões Agora
+              </button>
+              <button onclick="switchMainTab('ia')" class="px-5 py-3 rounded-xl bw-btn-outline text-xs uppercase tracking-widest cursor-pointer">
+                Gerar Plano com IA
+              </button>
+            </div>
+          </div>
+
+          <!-- Vídeo Embed Direto do YouTube (Cadar - AK3AV8dOgkU) -->
+          <div class="lg:col-span-6 bg-black border-t lg:border-t-0 lg:border-l border-white/20 flex flex-col justify-center p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-black uppercase tracking-widest text-white/80">Vídeo de Referência • Cadar</span>
+              <span class="text-[11px] font-mono-tech text-white/50">Reprodução Integrada</span>
+            </div>
+            <div class="relative w-full pt-[56.25%] rounded-xl overflow-hidden border border-white/40 bg-black">
+              <iframe
+                class="absolute inset-0 w-full h-full grayscale contrast-125 hover:grayscale-0 transition duration-500"
+                src="https://www.youtube.com/embed/AK3AV8dOgkU"
+                title="Você Não Quer o Suficiente - Cadar"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <p class="text-[11px] text-white/60 mt-2.5">
+              Assista diretamente na plataforma antes de iniciar seu bloco de estudos para alinhar o foco tático.
+            </p>
+          </div>
+        </div>
+
+        <!-- RESUMO DE DESEMPENHO DO OPERADOR -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bw-card rounded-2xl p-5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-white/60">Horas Acumuladas</span>
+            <div id="dash-stat-hours" class="text-2xl sm:text-3xl font-black font-mono-tech mt-1">0.00 h</div>
+            <span class="text-[11px] text-white/70 mt-1 block">Meta semanal: 20.00 h</span>
+          </div>
+          <div class="bw-card rounded-2xl p-5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-white/60">Questões Resolvidas</span>
+            <div id="dash-stat-answered" class="text-2xl sm:text-3xl font-black font-mono-tech mt-1">0</div>
+            <span id="dash-stat-accuracy" class="text-[11px] text-white/70 mt-1 block">Precisão: 0%</span>
+          </div>
+          <div class="bw-card rounded-2xl p-5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-white/60">Caderno de Erros</span>
+            <div id="dash-stat-errors" class="text-2xl sm:text-3xl font-black font-mono-tech mt-1">0</div>
+            <span class="text-[11px] text-white/70 mt-1 block">Pendentes de revisão</span>
+          </div>
+          <div class="bw-card rounded-2xl p-5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-white/60">Aulas Concluídas</span>
+            <div id="dash-stat-lessons" class="text-2xl sm:text-3xl font-black font-mono-tech mt-1">0</div>
+            <span class="text-[11px] text-white/70 mt-1 block">Trilha selecionada</span>
+          </div>
+        </div>
+
+        <!-- ATALHOS DAS 7 TRILHAS MILITARES -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg sm:text-xl font-black uppercase tracking-wider">Escolha sua Trilha Operacional</h3>
+            <span class="text-xs text-white/60">Clique para filtrar aulas, questões e provas</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="tracks-grid"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 2: VIDEOAULAS EMBUTIDAS POR CURSO E MATÉRIA                 -->
+      <!-- =============================================================== -->
+      <section id="tab-videoaulas" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/20 pb-4">
+          <div>
+            <h2 class="text-2xl font-black uppercase tracking-tight">Videoaulas Embutidas</h2>
+            <p class="text-xs sm:text-sm text-white/70">Aulas direcionadas por edital e matéria. Assista aqui mesmo sem sair da plataforma.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="lesson-subject-filter" onchange="renderLessons()" class="bg-black border border-white rounded-xl px-3 py-2 text-xs font-bold uppercase text-white">
+              <option value="TODAS">Todas as Matérias</option>
+              <option value="Língua Portuguesa">Língua Portuguesa</option>
+              <option value="Matemática & RLM">Matemática & RLM</option>
+              <option value="Direito Constitucional">Direito Constitucional</option>
+              <option value="Direito Administrativo">Direito Administrativo</option>
+              <option value="Legislação de Trânsito">Legislação de Trânsito</option>
+              <option value="Física & Ciências">Física & Ciências</option>
+              <option value="Legislação Militar / Estadual">Legislação Militar / Estadual</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Player Embutido Ativo -->
+        <div id="active-lesson-player-box" class="rounded-2xl border-2 border-white bg-[#080808] p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span id="player-lesson-badge" class="px-2.5 py-1 rounded bg-white text-black text-[10px] font-black uppercase tracking-widest">PRF • Legislação de Trânsito</span>
+              <h3 id="player-lesson-title" class="text-lg sm:text-xl font-black mt-2">Selecione uma aula abaixo para iniciar</h3>
+            </div>
+            <button id="btn-mark-lesson-done" onclick="toggleCurrentLessonComplete()" class="px-4 py-2 rounded-xl bw-btn-outline text-xs uppercase tracking-wider cursor-pointer">
+              Marcar como Concluída
+            </button>
+          </div>
+          <div class="relative w-full pt-[56.25%] rounded-xl overflow-hidden border border-white/30 bg-black">
+            <iframe id="lesson-iframe" class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/AK3AV8dOgkU" title="Player Videoaula" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <!-- Lista de Videoaulas -->
+        <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 3: QUESTÕES PRÓPRIAS E NATIVAS (PADRÃO DAS BANCAS)          -->
+      <!-- =============================================================== -->
+      <section id="tab-questoes" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/20 pb-4">
+          <div>
+            <h2 class="text-2xl font-black uppercase tracking-tight">Questões Nativas — Padrão das Bancas</h2>
+            <p class="text-xs sm:text-sm text-white/70">Resolva imediatamente na tela. Questões erradas vão automaticamente para o seu Caderno de Erros.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="question-subject-filter" onchange="renderQuestions()" class="bg-black border border-white rounded-xl px-3 py-2 text-xs font-bold uppercase text-white">
+              <option value="TODAS">Todas as Matérias</option>
+              <option value="Língua Portuguesa">Língua Portuguesa</option>
+              <option value="Matemática & RLM">Matemática & RLM</option>
+              <option value="Direito Constitucional">Direito Constitucional</option>
+              <option value="Direito Administrativo">Direito Administrativo</option>
+              <option value="Legislação de Trânsito">Legislação de Trânsito</option>
+              <option value="Física & Ciências">Física & Ciências</option>
+              <option value="Legislação Militar / Estadual">Legislação Militar / Estadual</option>
+            </select>
+            <button onclick="switchMainTab('erros')" class="px-3.5 py-2 rounded-xl bw-btn-outline text-xs uppercase tracking-wider cursor-pointer">
+              Ir para Caderno de Erros
+            </button>
+          </div>
+        </div>
+
+        <div id="questions-list" class="space-y-5"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 4: CADERNO DE ERROS AUTOMÁTICO + PASSO A PASSO + IA         -->
+      <!-- =============================================================== -->
+      <section id="tab-erros" class="hidden space-y-6">
+        <div class="rounded-2xl border-2 border-white bg-[#080808] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-white text-black text-[10px] font-black uppercase tracking-widest">
+              <span>Foco Cirúrgico nas Falhas</span>
+            </div>
+            <h2 class="text-2xl font-black uppercase tracking-tight">Caderno de Erros & Revisão Guiada</h2>
+            <p class="text-xs sm:text-sm text-white/75 max-w-2xl">
+              Aqui ficam apenas as questões que você errou. Use o guia <strong>Como Armar a Questão Passo a Passo + IA</strong> para destravar o raciocínio antes de refazer.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-widest text-white/60">Questões Pendentes</span>
+              <span id="error-notebook-total" class="text-2xl font-black font-mono-tech">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="error-notebook-list" class="space-y-5"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 5: PROVAS ANTERIORES INTEGRADAS (RESOLVER & BAIXAR)         -->
+      <!-- =============================================================== -->
+      <section id="tab-provas" class="hidden space-y-6">
+        <div class="border-b border-white/20 pb-4">
+          <h2 class="text-2xl font-black uppercase tracking-tight">Provas Anteriores & Simulados Oficiais</h2>
+          <p class="text-xs sm:text-sm text-white/70">Resolva as provas completas dentro da plataforma com correção automática ou baixe/exporte o caderno em arquivo para imprimir.</p>
+        </div>
+
+        <!-- Área de Simulado Ativo (quando o aluno clica em "Resolver Prova Aqui") -->
+        <div id="active-exam-container" class="hidden rounded-2xl border-2 border-white bg-[#080808] p-6 space-y-6"></div>
+
+        <!-- Grade de Provas por Concurso -->
+        <div id="exams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 6: RANKING DE HORAS & BÔNUS (TOP 1 SEMANA / TOP 1 MÊS)      -->
+      <!-- =============================================================== -->
+      <section id="tab-ranking" class="hidden space-y-8">
+        <div class="border-b border-white/20 pb-4">
+          <h2 class="text-2xl font-black uppercase tracking-tight">Ranking de Horas & Bônus de Elite</h2>
+          <p class="text-xs sm:text-sm text-white/70">Quem acumula mais horas reais de estudo no cronômetro conquista o topo da plataforma e desbloqueia recompensas exclusivas.</p>
+        </div>
+
+        <!-- Destaques Top 1 Semana & Top 1 Mês -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-2xl border-2 border-white bg-[#0A0A0A] p-6 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-white text-black text-xs font-black uppercase tracking-widest">★ TOP 1 DA SEMANA</span>
+              <span class="text-xs font-mono-tech text-white/60">Ciclo Semanal</span>
+            </div>
+            <h3 id="top-week-name" class="text-2xl font-black uppercase">Aguardando líder...</h3>
+            <p id="top-week-hours" class="font-mono-tech text-lg font-bold text-white/80 mt-1">0.00 horas estudadas</p>
+            <div class="mt-4 pt-4 border-t border-white/20 text-xs text-white/80">
+              <strong>Bônus Top 1 Semana:</strong> Distintivo Corvo de Ouro no perfil + Simulado Inédito Comentado + Prioridade na Revisão IA.
+            </div>
+          </div>
+
+          <div class="rounded-2xl border-2 border-white bg-[#0A0A0A] p-6 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-white text-black text-xs font-black uppercase tracking-widest">♛ TOP 1 DO MÊS</span>
+              <span class="text-xs font-mono-tech text-white/60">Ciclo Mensal</span>
+            </div>
+            <h3 id="top-month-name" class="text-2xl font-black uppercase">Aguardando líder...</h3>
+            <p id="top-month-hours" class="font-mono-tech text-lg font-bold text-white/80 mt-1">0.00 horas estudadas</p>
+            <div class="mt-4 pt-4 border-t border-white/20 text-xs text-white/80">
+              <strong>Bônus Top 1 Mês:</strong> Título Comandante Supremo + Caderno Estratégico Reta Final + Destaque Oficial no Mural do QG.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela Geral do Ranking -->
+        <div class="rounded-2xl border border-white/30 bg-[#080808] overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/20 flex items-center justify-between">
+            <h3 class="text-sm font-black uppercase tracking-wider">Classificação Geral por Horas Estudadas</h3>
+            <span class="text-xs text-white/60">Atualizado em tempo real</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/20 text-[11px] uppercase tracking-wider text-white/60 bg-black">
+                  <th class="py-3 px-6">Posição</th>
+                  <th class="py-3 px-6">Operador</th>
+                  <th class="py-3 px-6">Trilha Principal</th>
+                  <th class="py-3 px-6">Horas Totais</th>
+                  <th class="py-3 px-6">Patente / Bônus</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-table-body" class="divide-y divide-white/10 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 7: INTELIGÊNCIA ARTIFICIAL INTEGRADA (TUTOR + PLANO)        -->
+      <!-- =============================================================== -->
+      <section id="tab-ia" class="hidden space-y-8">
+        <div class="border-b border-white/20 pb-4">
+          <h2 class="text-2xl font-black uppercase tracking-tight">Inteligência Artificial Tática (Gemini)</h2>
+          <p class="text-xs sm:text-sm text-white/70">Tire dúvidas de qualquer disciplina militar ou monte seu cronograma semanal personalizado sem sair da plataforma.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Gerador de Plano de Estudos Personalizado -->
+          <div class="lg:col-span-5 rounded-2xl border-2 border-white bg-[#080808] p-6 space-y-4 h-fit">
+            <div class="inline-flex px-2.5 py-0.5 rounded bg-white text-black text-[10px] font-black uppercase tracking-widest">
+              Planejamento Estratégico
+            </div>
+            <h3 class="text-lg font-black uppercase">Gerador de Plano de Estudos</h3>
+            <p class="text-xs text-white/70">Informe sua disponibilidade real e a IA montará sua escala tática semanal.</p>
+
+            <form onsubmit="generateStudyPlanWithAI(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider mb-1">Concurso-Alvo</label>
+                <select id="ai-plan-course" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/50 text-white text-sm font-bold">
+                  <option value="PRF">PRF — Polícia Rodoviária Federal</option>
+                  <option value="PF">PF — Polícia Federal</option>
+                  <option value="EPCAR">EPCAR — Escola Preparatória de Cadetes do Ar</option>
+                  <option value="Colégio Naval">Colégio Naval</option>
+                  <option value="PM">PM — Polícia Militar</option>
+                  <option value="PMMA">PMMA — Polícia Militar do Maranhão</option>
+                  <option value="Bombeiros Militares">Bombeiros Militares (CBM)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider mb-1">Horas Líquidas por Dia</label>
+                <input id="ai-plan-hours" type="number" min="1" max="14" step="0.5" value="3" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/50 text-white text-sm font-mono-tech" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Dias Disponíveis na Semana</label>
+                <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Segunda" checked class="ai-day-cb accent-white" /> Seg
+                  </label>
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Terça" checked class="ai-day-cb accent-white" /> Ter
+                  </label>
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Quarta" checked class="ai-day-cb accent-white" /> Qua
+                  </label>
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Quinta" checked class="ai-day-cb accent-white" /> Qui
+                  </label>
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Sexta" checked class="ai-day-cb accent-white" /> Sex
+                  </label>
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Sábado" checked class="ai-day-cb accent-white" /> Sáb
+                  </label>
+                  <label class="flex items-center gap-1.5 p-2 rounded-lg border border-white/30 bg-black cursor-pointer">
+                    <input type="checkbox" value="Domingo" class="ai-day-cb accent-white" /> Dom
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider mb-1">Maior Dificuldade (Opcional)</label>
+                <input id="ai-plan-weakness" type="text" placeholder="Ex: Matemática, Redação, Direito Penal..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/50 text-white placeholder-white/40 text-sm" />
+              </div>
+
+              <button type="submit" id="btn-generate-plan" class="w-full py-3 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+                Gerar Plano de Estudos IA
+              </button>
+            </form>
+          </div>
+
+          <!-- Tutor Militar IA (Chat de Dúvidas & Exibição do Plano) -->
+          <div class="lg:col-span-7 rounded-2xl border border-white/40 bg-[#080808] flex flex-col h-[580px]">
+            <div class="px-5 py-3.5 border-b border-white/20 flex items-center justify-between bg-black rounded-t-2xl">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                <h3 class="text-sm font-black uppercase tracking-wider">Tutor Militar IA — QG Online</h3>
+              </div>
+              <button onclick="clearAIChat()" class="text-[11px] font-bold uppercase text-white/60 hover:text-white cursor-pointer">Limpar Chat</button>
+            </div>
+
+            <div id="ai-chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4 text-sm">
+              <div class="p-4 rounded-2xl border border-white/30 bg-black">
+                <span class="block text-[10px] font-black uppercase tracking-widest text-white/60 mb-1">Tutor Black Estudos</span>
+                <p class="leading-relaxed">
+                  Pronto para a missão! Pergunte qualquer dúvida de Português, Matemática, Física, Direito ou peça para eu destrinchar uma questão difícil. Se preferir, preencha o formulário ao lado para gerar seu plano semanal completo.
+                </p>
+              </div>
+            </div>
+
+            <form onsubmit="sendTutorMessage(event)" class="p-4 border-t border-white/20 bg-black rounded-b-2xl flex gap-2">
+              <input id="ai-tutor-input" type="text" required placeholder="Digite sua dúvida de matéria, lei ou questão..."
+                class="flex-1 px-4 py-3 rounded-xl bg-[#0A0A0A] border border-white/40 text-white placeholder-white/40 text-sm focus:outline-none focus:border-white" />
+              <button type="submit" id="btn-send-tutor" class="px-5 py-3 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+                Enviar
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 8: PAINEL CENTRAL DO DONO (EXCLUSIVO yurysamuel70@gmail.com) -->
+      <!-- =============================================================== -->
+      <section id="tab-owner" class="hidden space-y-8">
+        <div class="rounded-2xl border-2 border-white bg-[#0A0A0A] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="px-3 py-1 rounded bg-white text-black text-[10px] font-black uppercase tracking-widest">Acesso Restrito • Proprietário</span>
+            <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight mt-2">Painel Central do Dono</h2>
+            <p class="text-xs sm:text-sm text-white/75">Controle total de acessos, usuários cadastrados, e-mails e publicação de conteúdo na plataforma.</p>
+          </div>
+          <div class="text-left sm:text-right font-mono-tech text-xs text-white/70">
+            <div>COMANDO: yurysamuel70@gmail.com</div>
+            <div>STATUS: AUTENTICADO</div>
+          </div>
+        </div>
+
+        <!-- Métricas Principais de Acesso -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl border-2 border-white bg-black p-6">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-white/60">Total de Pessoas Únicas</span>
+            <div id="owner-unique-users" class="text-4xl font-black font-mono-tech mt-2">0</div>
+            <span class="text-xs text-white/70 mt-1 block">Contas únicas registradas</span>
+          </div>
+          <div class="rounded-2xl border border-white/40 bg-[#080808] p-6">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-white/60">Total de Acessos (Logins)</span>
+            <div id="owner-total-logins" class="text-4xl font-black font-mono-tech mt-2">0</div>
+            <span class="text-xs text-white/70 mt-1 block">Entradas contabilizadas</span>
+          </div>
+          <div class="rounded-2xl border border-white/40 bg-[#080808] p-6">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-white/60">Horas Totais na Plataforma</span>
+            <div id="owner-platform-hours" class="text-4xl font-black font-mono-tech mt-2">0.00 h</div>
+            <span class="text-xs text-white/70 mt-1 block">Soma de todos os alunos</span>
+          </div>
+        </div>
+
+        <!-- Tabela: Quem Acessou + E-mail + Data/Hora -->
+        <div class="rounded-2xl border border-white/40 bg-[#080808] overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-black">
+            <div>
+              <h3 class="text-base font-black uppercase tracking-wider">Registro de Pessoas e E-mails que Acessaram</h3>
+              <p class="text-xs text-white/60">Lista completa de operadores cadastrados e histórico recente de entradas.</p>
+            </div>
+            <button onclick="exportAccessReportCSV()" class="px-3.5 py-2 rounded-xl bw-btn-outline text-xs uppercase tracking-wider cursor-pointer">
+              Baixar Lista (.CSV)
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/20 text-[11px] uppercase tracking-wider text-white/60 bg-black">
+                  <th class="py-3 px-6">Nome do Usuário</th>
+                  <th class="py-3 px-6">E-mail de Acesso</th>
+                  <th class="py-3 px-6">Último Acesso</th>
+                  <th class="py-3 px-6">Qtd. Acessos</th>
+                  <th class="py-3 px-6">Horas Estudadas</th>
+                </tr>
+              </thead>
+              <tbody id="owner-users-table-body" class="divide-y divide-white/10 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ferramentas Rápidas do Dono: Atualizar Ordem do Dia & Adicionar Questão -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl border border-white/40 bg-[#080808] p-6 space-y-4">
+            <h3 class="text-base font-black uppercase tracking-wider">Atualizar Ordem do Dia / Aviso Global</h3>
+            <textarea id="owner-announcement-input" rows="3" placeholder="Digite o aviso ou meta da semana para todos os alunos..."
+              class="w-full p-3.5 rounded-xl bg-black border border-white/40 text-white text-sm"></textarea>
+            <button onclick="publishAnnouncement()" class="px-5 py-2.5 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+              Publicar Aviso no QG
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-white/40 bg-[#080808] p-6 space-y-4">
+            <h3 class="text-base font-black uppercase tracking-wider">Cadastrar Nova Questão Nativa</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="new-q-track" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs font-bold text-white">
+                <option value="PRF">PRF</option>
+                <option value="PF">PF</option>
+                <option value="EPCAR">EPCAR</option>
+                <option value="Colégio Naval">Colégio Naval</option>
+                <option value="PM">PM</option>
+                <option value="PMMA">PMMA</option>
+                <option value="Bombeiros Militares">Bombeiros Militares</option>
+              </select>
+              <input id="new-q-subject" type="text" placeholder="Matéria (ex: Direito Penal)" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs text-white" />
+            </div>
+            <textarea id="new-q-statement" rows="2" placeholder="Enunciado da questão..." class="w-full p-3 rounded-xl bg-black border border-white/40 text-xs text-white"></textarea>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="new-q-optA" type="text" placeholder="Alternativa A" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs text-white" />
+              <input id="new-q-optB" type="text" placeholder="Alternativa B" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs text-white" />
+              <input id="new-q-optC" type="text" placeholder="Alternativa C" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs text-white" />
+              <input id="new-q-optD" type="text" placeholder="Alternativa D" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs text-white" />
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="new-q-correct" class="px-3 py-2 rounded-xl bg-black border border-white/40 text-xs font-bold text-white">
+                <option value="0">Correta: A</option>
+                <option value="1">Correta: B</option>
+                <option value="2">Correta: C</option>
+                <option value="3">Correta: D</option>
+              </select>
+              <input id="new-q-howto" type="text" placeholder="Como armar a questão (passo 1)..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-white/40 text-xs text-white" />
+            </div>
+            <button onclick="addCustomQuestionByOwner()" class="px-5 py-2.5 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+              Salvar Questão no Banco
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Área oculta para impressão limpa de provas -->
+  <div id="print-exam-area" class="hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS: FIREBASE REAL-TIME + GEMINI API + LÓGICA COMPLETA DA APP     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURAÇÃO FIREBASE & CREDENCIAIS EXCLUSIVAS DO DONO
+    // =========================================================================
+    const OWNER_EMAIL = "yurysamuel70@gmail.com";
+    const OWNER_PASS = "Black@09";
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "black-estudos-militares";
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    let app = null;
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+
+    if (firebaseConfig) {
+      try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        firebaseReady = true;
+      } catch (err) {
+        firebaseReady = false;
+      }
+    }
+
+    // Estado Global da Aplicação
+    window.appState = {
+      firebaseUser: null,
+      currentUserProfile: null, // { id, name, email, isOwner, totalSeconds, weeklySeconds, monthlySeconds, loginCount, lastAccess, wrongQuestionIds, completedLessonIds, answeredCount, correctCount }
+      allUsers: [],
+      accessLogs: [],
+      customQuestions: [],
+      announcement: "Mantenha o cronômetro ativo durante cada bloco de estudo. Errar no treino evita a reprovação na prova: revise seu Caderno de Erros diariamente.",
+      globalTrack: "TODAS",
+      activeTab: "dashboard",
+      activeLessonId: "les-1",
+      timerSeconds: 0,
+      timerRunning: false,
+      timerInterval: null
+    };
+
+    // =========================================================================
+    // 2. BANCO DE DADOS INICIAL (TRILHAS, VIDEOAULAS, QUESTÕES E PROVAS)
+    // =========================================================================
+    const TRACKS_DATA = [
+      { id: "PRF", name: "PRF", full: "Polícia Rodoviária Federal", banca: "Cebraspe", focus: "Trânsito, Direito, RLM e Português" },
+      { id: "PF", name: "PF", full: "Polícia Federal", banca: "Cebraspe", focus: "Contabilidade, Informática, Direito e Português" },
+      { id: "EPCAR", name: "EPCAR", full: "Escola Preparatória de Cadetes do Ar", banca: "FAB / EPCAR", focus: "Matemática, Português e Inglês" },
+      { id: "Colégio Naval", name: "Colégio Naval", full: "Colégio Naval — Marinha", banca: "Marinha do Brasil", focus: "Matemática, Português, Estudos Sociais e Ciências" },
+      { id: "PM", name: "PM", full: "Polícia Militar (Geral)", banca: "FGV / Vunesp / Cebraspe", focus: "Direito Penal Militar, Constitucional e RLM" },
+      { id: "PMMA", name: "PMMA", full: "Polícia Militar do Maranhão", banca: "Banca Estadual / Cebraspe", focus: "História/Geografia do MA, Legislação PM e Português" },
+      { id: "Bombeiros Militares", name: "Bombeiros Militares", full: "Corpo de Bombeiros Militar", banca: "CBM / Bancas Militares", focus: "Física, Química, Matemática e Primeiros Socorros" }
+    ];
+
+    const LESSONS_DATA = [
+      { id: "les-1", track: "PRF", subject: "Legislação de Trânsito", title: "CTB Esquematizado — Infrações, Penalidades e Medidas Administrativas", duration: "42 min", youtubeId: "AK3AV8dOgkU" },
+      { id: "les-2", track: "PF", subject: "Direito Constitucional", title: "Segurança Pública (Art. 144 CF/88) e Competências da Polícia Federal", duration: "38 min", youtubeId: "AK3AV8dOgkU" },
+      { id: "les-3", track: "EPCAR", subject: "Matemática & RLM", title: "Geometria Plana Militar — Relações Métricas e Áreas Sombreadas", duration: "55 min", youtubeId: "AK3AV8dOgkU" },
+      { id: "les-4", track: "Colégio Naval", subject: "Língua Portuguesa", title: "Análise Sintática Avançada e Orações Subordinadas na Prova Naval", duration: "47 min", youtubeId: "AK3AV8dOgkU" },
+      { id: "les-5", track: "PM", subject: "Direito Administrativo", title: "Poderes Administrativos: Poder de Polícia, Hierárquico e Disciplinar", duration: "35 min", youtubeId: "AK3AV8dOgkU" },
+      { id: "les-6", track: "PMMA", subject: "Legislação Militar / Estadual", title: "Estatuto dos Policiais Militares do Maranhão — Hierarquia e Disciplina", duration: "40 min", youtubeId: "AK3AV8dOgkU" },
+      { id: "les-7", track: "Bombeiros Militares", subject: "Física & Ciências", title: "Termodinâmica, Calorimetria e Combate a Incêndio Aplicado", duration: "44 min", youtubeId: "AK3AV8dOgkU" }
+    ];
+
+    const BASE_QUESTIONS = [
+      {
+        id: "q-prf-1",
+        track: "PRF",
+        banca: "Estilo Cebraspe",
+        subject: "Legislação de Trânsito",
+        statement: "(PRF — Simulado Tático) De acordo com o Código de Trânsito Brasileiro (CTB), dirigir veículo automotor com Carteira Nacional de Habilitação (CNH) cassada configura infração:",
+        options: [
+          "Grave, com penalidade de multa e retenção do veículo.",
+          "Gravíssima, com penalidade de multa (3x) e medida administrativa de recolhimento do documento e retenção do veículo.",
+          "Média, sujeita apenas à advertência por escrito se primário.",
+          "Gravíssima, sem previsão de medida administrativa no local."
+        ],
+        correct: 1,
+        explanation: "Conforme o art. 162, inciso II, do CTB, dirigir com CNH ou PPD cassada ou com suspensão do direito de dirigir é infração gravíssima, punida com multa multiplicada por 3, além de recolhimento do documento de habilitação e retenção do veículo até a apresentação de condutor habilitado.",
+        howToBuild: [
+          "Passo 1 (Identificar o núcleo da conduta): Sublinhe 'CNH cassada'. No CTB, falhas ligadas à habilitação (sem CNH, cassada ou categoria diferente) são sempre de natureza GRAVÍSSIMA.",
+          "Passo 2 (Separar Penalidade de Medida Administrativa): Penalidade = Multa (com fator multiplicador 3x para CNH cassada). Medida Administrativa = começa com R ou T (Recolhimento da CNH + Retenção do veículo).",
+          "Passo 3 (Eliminar distratores): Descarte imediatamente alternativas que falem em infração grave ou média."
+        ]
+      },
+      {
+        id: "q-pf-1",
+        track: "PF",
+        banca: "Estilo Cebraspe",
+        subject: "Direito Constitucional",
+        statement: "(PF — Simulado Tático) Nos termos do art. 144 da Constituição Federal de 1988, exercer, com exclusividade, as funções de polícia judiciária da União compete:",
+        options: [
+          "À Polícia Rodoviária Federal e à Polícia Federal, concorrentemente.",
+          "À Polícia Federal, instituída por lei como órgão permanente, organizado e mantido pela União.",
+          "Às Polícias Civis dos Estados e do Distrito Federal, por delegação.",
+          "À Força Nacional de Segurança Pública em operações federais."
+        ],
+        correct: 1,
+        explanation: "O art. 144, § 1º, IV, da CF/88 estabelece expressamente que compete à Polícia Federal exercer, com exclusividade, as funções de polícia judiciária da União.",
+        howToBuild: [
+          "Passo 1 (Palavra-chave da banca): Circule 'exclusividade' e 'polícia judiciária da União'.",
+          "Passo 2 (Diferenciar PRF x PF): PRF faz patrulhamento ostensivo das rodovias federais. PF apura infrações penais contra a ordem política/social e exerce com EXCLUSIVIDADE a polícia judiciária da União.",
+          "Passo 3 (Conferir o texto seco da CF/88): Art. 144, § 1º, IV aponta diretamente para a Polícia Federal."
+        ]
+      },
+      {
+        id: "q-epcar-1",
+        track: "EPCAR",
+        banca: "Estilo EPCAR / FAB",
+        subject: "Matemática & RLM",
+        statement: "(EPCAR — Simulado Tático) Um pelotão possui 60 alunos. Sabe-se que 35 praticam corrida, 28 praticam natação e 10 não praticam nenhuma dessas duas modalidades. Quantos alunos praticam simultaneamente corrida e natação?",
+        options: [
+          "10 alunos",
+          "13 alunos",
+          "15 alunos",
+          "18 alunos"
+        ],
+        correct: 1,
+        explanation: "Total que pratica pelo menos uma modalidade = 60 - 10 = 50. Pela fórmula da união de conjuntos: n(A U B) = n(A) + n(B) - n(A ∩ B) => 50 = 35 + 28 - x => 50 = 63 - x => x = 13.",
+        howToBuild: [
+          "Passo 1 (Armar o Diagrama de Venn): Desenhe dois círculos entrelaçados (Corrida = 35, Natação = 28) dentro de um retângulo (Total = 60).",
+          "Passo 2 (Retirar quem está fora): Coloque o 10 fora dos círculos. Logo, dentro dos dois círculos sobram 60 - 10 = 50 alunos.",
+          "Passo 3 (Achar a interseção): Some os dois grupos (35 + 28 = 63) e subtraia o total interno (63 - 50 = 13). O excedente é exatamente quem foi contado duas vezes (a interseção)."
+        ]
+      },
+      {
+        id: "q-cn-1",
+        track: "Colégio Naval",
+        banca: "Estilo Marinha / CN",
+        subject: "Língua Portuguesa",
+        statement: "(Colégio Naval — Simulado Tático) Assinale a opção em que o termo destacado exerce função sintática de OBJETO INDIRETO: 'O comandante confiou a missão aos aspirantes mais preparados.'",
+        options: [
+          "O comandante",
+          "confiou",
+          "a missão",
+          "aos aspirantes mais preparados"
+        ],
+        correct: 3,
+        explanation: "O verbo 'confiar' é transitivo direto e indireto (quem confia, confia algo [OD: a missão] a alguém [OI: aos aspirantes mais preparados, regido pela preposição 'a']).",
+        howToBuild: [
+          "Passo 1 (Localizar o verbo e fazer as perguntas): Verbo 'confiou'. Pergunte: 'Confiou O QUÊ?' -> 'a missão' (sem preposição = Objeto Direto).",
+          "Passo 2 (Identificar a preposição): Pergunte: 'Confiou A QUEM?' -> 'aos aspirantes mais preparados' (com preposição 'a' = Objeto Indireto).",
+          "Passo 3 (Confirmar o sujeito): 'Quem confiou?' -> 'O comandante' (Sujeito simples)."
+        ]
+      },
+      {
+        id: "q-pm-1",
+        track: "PM",
+        banca: "Estilo FGV / Bancas PM",
+        subject: "Direito Administrativo",
+        statement: "(PM — Simulado Tático) Quando a Polícia Militar interdita um estabelecimento que coloca em risco iminente a segurança coletiva, sem necessidade de autorização judicial prévia, manifesta-se o atributo do poder de polícia denominado:",
+        options: [
+          "Autoexecutoriedade",
+          "Imperatividade apenas",
+          "Tipicidade contratual",
+          "Presunção absoluta de culpa"
+        ],
+        correct: 0,
+        explanation: "A autoexecutoriedade permite que a Administração Pública execute diretamente suas decisões por meios próprios, sem precisar recorrer previamente ao Poder Judiciário, especialmente em situações de urgência ou previsão legal.",
+        howToBuild: [
+          "Passo 1 (Memorizar o mnemônico DAC): Atributos do Poder de Polícia = Discricionariedade, Autoexecutoriedade e Coercibilidade.",
+          "Passo 2 (Associar à frase da questão): 'Sem necessidade de autorização judicial prévia' = agir por conta própria = AUTOEXECUTORIEDADE.",
+          "Passo 3 (Atenção à pegadinha): Multa tem exigibilidade, mas não autoexecutoriedade para cobrança forçada; já interdição urgente tem autoexecutoriedade plena."
+        ]
+      },
+      {
+        id: "q-pmma-1",
+        track: "PMMA",
+        banca: "Estilo PMMA",
+        subject: "Legislação Militar / Estadual",
+        statement: "(PMMA — Simulado Tático) Sobre os pilares basilares da Polícia Militar do Maranhão, a ordenação da autoridade em níveis diferentes dentro da estrutura da Corporação denomina-se:",
+        options: [
+          "Disciplina Militar",
+          "Hierarquia Militar",
+          "Subordinação Civil",
+          "Autonomia Funcional"
+        ],
+        correct: 1,
+        explanation: "Hierarquia militar é a ordenação da autoridade, em níveis diferentes, dentro da estrutura das Forças Armadas e das Polícias Militares (postos e graduações). Já a disciplina é a rigorosa observância e o acatamento integral das leis e regulamentos.",
+        howToBuild: [
+          "Passo 1 (Diferenciar os dois pilares): Hierarquia = escada de autoridade (Postos de Oficiais e Graduações de Praças).",
+          "Passo 2 (Definir Disciplina): Disciplina = obediência às ordens, leis e regulamentos.",
+          "Passo 3 (Relacionar com o enunciado): O enunciado fala em 'ordenação da autoridade em níveis diferentes' -> Hierarquia Militar."
+        ]
+      },
+      {
+        id: "q-cbm-1",
+        track: "Bombeiros Militares",
+        banca: "Estilo CBM",
+        subject: "Física & Ciências",
+        statement: "(Bombeiros Militares — Simulado Tático) Em um incêndio estrutural, o processo de propagação de calor que ocorre predominantemente por meio da movimentação de massas fluidas (fumaça e gases quentes subindo para o teto) é chamado de:",
+        options: [
+          "Condução térmica",
+          "Convecção térmica",
+          "Irradiação eletromagnética",
+          "Sublimação inversa"
+        ],
+        correct: 1,
+        explanation: "Na convecção térmica, o calor se propaga pelo deslocamento de massas de fluido (ar, gases quentes, líquidos) devido à diferença de densidade causada pelo aquecimento.",
+        howToBuild: [
+          "Passo 1 (Associar os 3 meios de propagação): Condução = sólido para sólido (contato direto). Convecção = fluidos (líquidos e gases subindo/descendo). Irradiação = ondas eletromagnéticas (sem precisar de meio material).",
+          "Passo 2 (Ler a pista do enunciado): 'Movimentação de massas fluidas / gases quentes subindo' -> Convecção térmica."
+        ]
+      }
+    ];
+
+    const EXAMS_DATA = [
+      {
+        id: "exam-prf-2021",
+        track: "PRF",
+        title: "Simulado Oficial PRF — Bloco I & II (Questões Selecionadas)",
+        year: "Edital PRF",
+        banca: "Cebraspe",
+        durationMinutes: 45,
+        questionIds: ["q-prf-1", "q-pf-1", "q-pm-1"]
+      },
+      {
+        id: "exam-pf-2021",
+        track: "PF",
+        title: "Simulado Oficial Polícia Federal — Agente / Escrivão",
+        year: "Edital PF",
+        banca: "Cebraspe",
+        durationMinutes: 45,
+        questionIds: ["q-pf-1", "q-pm-1", "q-prf-1"]
+      },
+      {
+        id: "exam-epcar",
+        track: "EPCAR",
+        title: "Prova Integrada EPCAR — Matemática & Português",
+        year: "Edital EPCAR",
+        banca: "FAB",
+        durationMinutes: 60,
+        questionIds: ["q-epcar-1", "q-cn-1"]
+      },
+      {
+        id: "exam-cn",
+        track: "Colégio Naval",
+        title: "Prova Integrada Colégio Naval — Ciclo Básico",
+        year: "Edital CN",
+        banca: "Marinha do Brasil",
+        durationMinutes: 60,
+        questionIds: ["q-cn-1", "q-epcar-1"]
+      },
+      {
+        id: "exam-pm-pmma",
+        track: "PMMA",
+        title: "Simulado Completo PMMA / PM — Soldado Combatente",
+        year: "Edital PMMA",
+        banca: "Estadual",
+        durationMinutes: 50,
+        questionIds: ["q-pmma-1", "q-pm-1", "q-pf-1"]
+      },
+      {
+        id: "exam-cbm",
+        track: "Bombeiros Militares",
+        title: "Simulado Corpo de Bombeiros Militar — Soldado / Oficial",
+        year: "Edital CBM",
+        banca: "CBM",
+        durationMinutes: 50,
+        questionIds: ["q-cbm-1", "q-epcar-1", "q-pm-1"]
+      }
+    ];
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO DO FIREBASE AUTH & SINCRONIZAÇÃO FIRESTORE
+    // =========================================================================
+    async function initFirebaseSession() {
+      if (!firebaseReady) return;
+      try {
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        onAuthStateChanged(auth, (user) => {
+          window.appState.firebaseUser = user;
+          if (user) {
+            setupFirestoreListeners();
+          }
+        });
+      } catch (err) {
+        console.warn("Modo offline/local ativado:", err.message);
+      }
+    }
+
+    function setupFirestoreListeners() {
+      if (!firebaseReady || !window.appState.firebaseUser) return;
+
+      // Escutar lista de todos os usuários registrados (para Ranking e Painel do Dono)
+      const usersCol = collection(db, "artifacts", appId, "public", "data", "users_registry");
+      onSnapshot(
+        usersCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          window.appState.allUsers = list;
+          // Atualizar perfil local se já estiver logado
+          if (window.appState.currentUserProfile) {
+            const updated = list.find((u) => u.email === window.appState.currentUserProfile.email);
+            if (updated) {
+              window.appState.currentUserProfile = { ...window.appState.currentUserProfile, ...updated };
+              refreshUserUI();
+            }
+          }
+          renderRanking();
+          renderOwnerDashboard();
+        },
+        (error) => {
+          console.warn("Erro listener users_registry:", error.message);
+        }
+      );
+
+      // Escutar questões customizadas criadas pelo dono
+      const customQCol = collection(db, "artifacts", appId, "public", "data", "custom_questions");
+      onSnapshot(
+        customQCol,
+        (snapshot) => {
+          const qs = [];
+          snapshot.forEach((d) => qs.push({ id: d.id, ...d.data() }));
+          window.appState.customQuestions = qs;
+          renderQuestions();
+          renderErrorNotebook();
+        },
+        (error) => {
+          console.warn("Erro listener custom_questions:", error.message);
+        }
+      );
+
+      // Escutar configurações globais (Ordem do Dia)
+      const configDoc = doc(db, "artifacts", appId, "public", "data", "platform_config", "main");
+      onSnapshot(
+        configDoc,
+        (docSnap) => {
+          if (docSnap.exists() && docSnap.data().announcement) {
+            window.appState.announcement = docSnap.data().announcement;
+            const el = document.getElementById("announcement-text");
+            if (el) el.textContent = window.appState.announcement;
+          }
+        },
+        (error) => {
+          console.warn("Erro listener config:", error.message);
+        }
+      );
+    }
+
+    // Helper para gerar ID seguro baseado no e-mail
+    function emailToDocId(email) {
+      return email.toLowerCase().trim().replace(/[^a-z0-9]/g, "_");
+    }
+
+    // =========================================================================
+    // 4. PORTAL DE ENTRADA: LOGIN, CADASTRO E RECONHECIMENTO DO DONO
+    // =========================================================================
+    window.switchAuthTab = function (tab) {
+      const loginForm = document.getElementById("login-form");
+      const regForm = document.getElementById("register-form");
+      const btnLogin = document.getElementById("tab-login-btn");
+      const btnReg = document.getElementById("tab-register-btn");
+      const errBox = document.getElementById("auth-error-box");
+      errBox.classList.add("hidden");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        btnLogin.className = "py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wider bg-white text-black transition";
+        btnReg.className = "py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wider text-white hover:bg-white/10 transition";
+      } else {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        btnReg.className = "py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wider bg-white text-black transition";
+        btnLogin.className = "py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wider text-white hover:bg-white/10 transition";
+      }
+    };
+
+    window.handleLogin = async function (e) {
+      e.preventDefault();
+      const emailInput = document.getElementById("login-email").value.trim().toLowerCase();
+      const passInput = document.getElementById("login-password").value;
+      const errBox = document.getElementById("auth-error-box");
+      errBox.classList.add("hidden");
+
+      // VERIFICAÇÃO EXCLUSIVA DO DONO
+      if (emailInput === OWNER_EMAIL) {
+        if (passInput !== OWNER_PASS) {
+          errBox.textContent = "Senha mestre incorreta para a conta do Proprietário.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        await completeUserSession({
+          name: "Yury Samuel (Dono)",
+          email: OWNER_EMAIL,
+          isOwner: true,
+          preferredTrack: "PRF"
+        });
+        showToast("Acesso de Comando liberado! Bem-vindo, Dono.");
+        return;
+      }
+
+      // VERIFICAÇÃO DE ALUNO NO FIRESTORE (OU MEMÓRIA)
+      const docId = emailToDocId(emailInput);
+      let existingUser = window.appState.allUsers.find((u) => u.email === emailInput);
+
+      if (!existingUser && firebaseReady && window.appState.firebaseUser) {
+        try {
+          const snap = await getDoc(doc(db, "artifacts", appId, "public", "data", "users_registry", docId));
+          if (snap.exists()) {
+            existingUser = { id: snap.id, ...snap.data() };
+          }
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+
+      if (!existingUser) {
+        errBox.textContent = "E-mail não encontrado. Clique na aba 'Criar Conta' acima para se cadastrar.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (existingUser.password && existingUser.password !== passInput) {
+        errBox.textContent = "Senha incorreta. Tente novamente.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      await completeUserSession({
+        ...existingUser,
+        isOwner: false
+      });
+      showToast(`Bem-vindo de volta, ${existingUser.name}!`);
+    };
+
+    window.handleRegister = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const password = document.getElementById("reg-password").value;
+
+      if (email === OWNER_EMAIL) {
+        showToast("Este e-mail pertence ao Dono. Use a aba 'Entrar' com a senha mestre.");
+        switchAuthTab("login");
+        document.getElementById("login-email").value = OWNER_EMAIL;
+        return;
+      }
+
+      await completeUserSession({
+        name,
+        email,
+        password,
+        isOwner: false,
+        preferredTrack: "PRF"
+      });
+      showToast(`Conta criada com sucesso! Bem-vindo ao QG, ${name}.`);
+    };
+
+    async function completeUserSession(userData) {
+      const nowISO = new Date().toLocaleString("pt-BR");
+      const docId = emailToDocId(userData.email);
+      const isOwner = userData.email.toLowerCase() === OWNER_EMAIL;
+
+      let profile = {
+        id: docId,
+        name: userData.name || "Operador Militar",
+        email: userData.email.toLowerCase(),
+        password: userData.password || "",
+        isOwner: isOwner,
+        preferredTrack: userData.preferredTrack || "PRF",
+        totalSeconds: userData.totalSeconds || 0,
+        weeklySeconds: userData.weeklySeconds || 0,
+        monthlySeconds: userData.monthlySeconds || 0,
+        loginCount: (userData.loginCount || 0) + 1,
+        lastAccess: nowISO,
+        wrongQuestionIds: userData.wrongQuestionIds || [],
+        completedLessonIds: userData.completedLessonIds || [],
+        answeredCount: userData.answeredCount || 0,
+        correctCount: userData.correctCount || 0
+      };
+
+      // Persistir no Firestore para contagem em tempo real no Painel do Dono e Ranking
+      if (firebaseReady && window.appState.firebaseUser) {
+        try {
+          const userRef = doc(db, "artifacts", appId, "public", "data", "users_registry", docId);
+          const snap = await getDoc(userRef);
+          if (snap.exists()) {
+            const dbData = snap.data();
+            profile = {
+              ...profile,
+              name: userData.name || dbData.name,
+              totalSeconds: dbData.totalSeconds || 0,
+              weeklySeconds: dbData.weeklySeconds || 0,
+              monthlySeconds: dbData.monthlySeconds || 0,
+              loginCount: (dbData.loginCount || 0) + 1,
+              lastAccess: nowISO,
+              wrongQuestionIds: dbData.wrongQuestionIds || [],
+              completedLessonIds: dbData.completedLessonIds || [],
+              answeredCount: dbData.answeredCount || 0,
+              correctCount: dbData.correctCount || 0
+            };
+          }
+          await setDoc(userRef, profile, { merge: true });
+
+          // Registrar log individual de acesso
+          await addDoc(collection(db, "artifacts", appId, "public", "data", "access_logs"), {
+            name: profile.name,
+            email: profile.email,
+            timestamp: nowISO,
+            isOwner: isOwner
+          });
+        } catch (err) {
+          console.warn("Erro ao salvar perfil no Firestore:", err.message);
+        }
+      }
+
+      // Atualizar lista em memória caso offline
+      const idx = window.appState.allUsers.findIndex((u) => u.email === profile.email);
+      if (idx >= 0) window.appState.allUsers[idx] = profile;
+      else window.appState.allUsers.push(profile);
+
+      window.appState.currentUserProfile = profile;
+
+      // Alternar telas: esconder portal e mostrar app
+      document.getElementById("auth-portal").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+
+      // Configurar visibilidade exclusiva do Painel do Dono
+      const ownerBadge = document.getElementById("owner-badge");
+      const ownerTab = document.getElementById("nav-tab-owner");
+      if (isOwner) {
+        ownerBadge.classList.remove("hidden");
+        ownerTab.classList.remove("hidden");
+      } else {
+        ownerBadge.classList.add("hidden");
+        ownerTab.classList.add("hidden");
+      }
+
+      refreshUserUI();
+      renderAllSections();
+      switchMainTab("dashboard");
+    }
+
+    window.handleLogout = function () {
+      pauseStudyTimer();
+      window.appState.currentUserProfile = null;
+      window.appState.timerSeconds = 0;
+      document.getElementById("active-timer-display").textContent = "00:00:00";
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("auth-portal").classList.remove("hidden");
+      showToast("Sessão encerrada com segurança.");
+    };
+
+    function refreshUserUI() {
+      const p = window.appState.currentUserProfile;
+      if (!p) return;
+
+      document.getElementById("header-user-info").textContent = `${p.name} • ${p.email}`;
+      const hoursFormatted = (p.totalSeconds / 3600).toFixed(2) + " h";
+      document.getElementById("total-hours-display").textContent = hoursFormatted;
+      document.getElementById("dash-stat-hours").textContent = hoursFormatted;
+
+      const answered = p.answeredCount || 0;
+      const correct = p.correctCount || 0;
+      const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById("dash-stat-answered").textContent = answered;
+      document.getElementById("dash-stat-accuracy").textContent = `Precisão: ${acc}%`;
+
+      const errCount = (p.wrongQuestionIds || []).length;
+      document.getElementById("dash-stat-errors").textContent = errCount;
+      document.getElementById("nav-error-count").textContent = errCount;
+      document.getElementById("error-notebook-total").textContent = errCount;
+
+      document.getElementById("dash-stat-lessons").textContent = (p.completedLessonIds || []).length;
+    }
+
+    // =========================================================================
+    // 5. CRONÔMETRO FIXO NO TOPO (INICIAR / PAUSAR / SALVAR PROGRESSO)
+    // =========================================================================
+    function formatHHMMSS(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return [hrs, mins, secs].map((v) => String(v).padStart(2, "0")).join(":");
+    }
+
+    window.startStudyTimer = function () {
+      if (window.appState.timerRunning) return;
+      window.appState.timerRunning = true;
+      document.getElementById("timer-pulse-dot").className = "w-2.5 h-2.5 rounded-full bg-white animate-ping";
+
+      window.appState.timerInterval = setInterval(() => {
+        window.appState.timerSeconds += 1;
+        document.getElementById("active-timer-display").textContent = formatHHMMSS(window.appState.timerSeconds);
+      }, 1000);
+      showToast("Cronômetro de estudo iniciado. Foco total na missão!");
+    };
+
+    window.pauseStudyTimer = function () {
+      if (!window.appState.timerRunning) return;
+      window.appState.timerRunning = false;
+      clearInterval(window.appState.timerInterval);
+      document.getElementById("timer-pulse-dot").className = "w-2 h-2 rounded-full bg-white/40";
+      showToast("Cronômetro pausado.");
+    };
+
+    window.saveStudyProgress = async function () {
+      const elapsed = window.appState.timerSeconds;
+      if (elapsed <= 0) {
+        showToast("Inicie o cronômetro antes de salvar tempo de estudo.");
+        return;
+      }
+
+      pauseStudyTimer();
+      const p = window.appState.currentUserProfile;
+      if (!p) return;
+
+      p.totalSeconds = (p.totalSeconds || 0) + elapsed;
+      p.weeklySeconds = (p.weeklySeconds || 0) + elapsed;
+      p.monthlySeconds = (p.monthlySeconds || 0) + elapsed;
+      window.appState.timerSeconds = 0;
+      document.getElementById("active-timer-display").textContent = "00:00:00";
+
+      refreshUserUI();
+
+      if (firebaseReady && window.appState.firebaseUser) {
+        try {
+          const userRef = doc(db, "artifacts", appId, "public", "data", "users_registry", p.id);
+          await updateDoc(userRef, {
+            totalSeconds: p.totalSeconds,
+            weeklySeconds: p.weeklySeconds,
+            monthlySeconds: p.monthlySeconds
+          });
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+
+      renderRanking();
+      renderOwnerDashboard();
+      showToast(`Progresso salvo! +${formatHHMMSS(elapsed)} adicionados ao seu acumulado.`);
+    };
+
+    // =========================================================================
+    // 6. NAVEGAÇÃO ENTRE ABAS E FILTRO GLOBAL DE TRILHA
+    // =========================================================================
+    window.switchMainTab = function (tabName) {
+      if (tabName === "owner" && !window.appState.currentUserProfile?.isOwner) {
+        showToast("Acesso negado: exclusivo para o proprietário.");
+        return;
+      }
+
+      window.appState.activeTab = tabName;
+      const allSections = ["dashboard", "videoaulas", "questoes", "erros", "provas", "ranking", "ia", "owner"];
+      allSections.forEach((sec) => {
+        const el = document.getElementById(`tab-${sec}`);
+        if (el) el.classList.toggle("hidden", sec !== tabName);
+      });
+
+      document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-tab") === tabName;
+        if (btn.id === "nav-tab-owner") {
+          btn.className = isCurrent
+            ? "nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider bg-white text-black whitespace-nowrap cursor-pointer"
+            : "nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider border border-white text-white hover:bg-white hover:text-black whitespace-nowrap cursor-pointer";
+        } else {
+          btn.className = isCurrent
+            ? "nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-white text-black whitespace-nowrap cursor-pointer"
+            : "nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 whitespace-nowrap cursor-pointer";
+        }
+      });
+
+      if (tabName === "erros") renderErrorNotebook();
+      if (tabName === "ranking") renderRanking();
+      if (tabName === "owner") renderOwnerDashboard();
+    };
+
+    window.changeGlobalTrack = function (trackValue) {
+      window.appState.globalTrack = trackValue;
+      renderLessons();
+      renderQuestions();
+      renderExams();
+      showToast(`Trilha filtrada: ${trackValue === "TODAS" ? "Todas as Carreiras" : trackValue}`);
+    };
+
+    window.selectTrackAndOpenLessons = function (trackName) {
+      window.appState.globalTrack = trackName;
+      document.getElementById("global-track-filter").value = trackName;
+      renderLessons();
+      renderQuestions();
+      renderExams();
+      switchMainTab("videoaulas");
+    };
+
+    function renderAllSections() {
+      renderTracksGrid();
+      renderLessons();
+      renderQuestions();
+      renderErrorNotebook();
+      renderExams();
+      renderRanking();
+      renderOwnerDashboard();
+    }
+
+    // Renderizar Cards das 7 Trilhas
+    function renderTracksGrid() {
+      const container = document.getElementById("tracks-grid");
+      container.innerHTML = TRACKS_DATA.map((t) => `
+        <div onclick="selectTrackAndOpenLessons('${t.name}')" class="bw-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded bg-white text-black text-xs font-black uppercase tracking-wider">${t.name}</span>
+              <span class="text-[11px] font-mono-tech text-white/60">${t.banca}</span>
+            </div>
+            <h4 class="text-base font-black uppercase mt-3">${t.full}</h4>
+            <p class="text-xs text-white/70 mt-1">${t.focus}</p>
+          </div>
+          <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs font-extrabold uppercase tracking-wider">
+            <span>Acessar Trilha</span>
+            <span>→</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. VIDEOAULAS EMBUTIDAS
+    // =========================================================================
+    window.renderLessons = function () {
+      const track = window.appState.globalTrack;
+      const subject = document.getElementById("lesson-subject-filter")?.value || "TODAS";
+      const completedIds = window.appState.currentUserProfile?.completedLessonIds || [];
+
+      const filtered = LESSONS_DATA.filter((l) => {
+        const matchTrack = track === "TODAS" || l.track === track;
+        const matchSub = subject === "TODAS" || l.subject === subject;
+        return matchTrack && matchSub;
+      });
+
+      const grid = document.getElementById("lessons-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 rounded-2xl border border-white/25 text-center text-sm text-white/70">Nenhuma videoaula encontrada para este filtro. Selecione "Todas as Carreiras" ou outra matéria.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((lesson) => {
+        const isDone = completedIds.includes(lesson.id);
+        const isPlaying = window.appState.activeLessonId === lesson.id;
+        return `
+          <div class="bw-card rounded-2xl p-5 flex flex-col justify-between space-y-4 ${isPlaying ? "border-2 border-white" : ""}">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-white text-black text-[10px] font-black uppercase tracking-wider">${lesson.track}</span>
+                <span class="text-[11px] font-mono-tech text-white/60">${lesson.duration}</span>
+              </div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-white/60">${lesson.subject}</div>
+              <h4 class="text-sm sm:text-base font-black leading-snug">${lesson.title}</h4>
+            </div>
+            <div class="pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+              <button onclick="playEmbeddedLesson('${lesson.id}')" class="px-3.5 py-2 rounded-xl bw-btn-primary text-xs uppercase tracking-wider cursor-pointer">
+                Assistir Aula
+              </button>
+              <span class="text-[11px] font-extrabold uppercase ${isDone ? "text-white" : "text-white/40"}">
+                ${isDone ? "✓ Concluída" : "Pendente"}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.playEmbeddedLesson = function (lessonId) {
+      const lesson = LESSONS_DATA.find((l) => l.id === lessonId);
+      if (!lesson) return;
+      window.appState.activeLessonId = lessonId;
+
+      document.getElementById("player-lesson-badge").textContent = `${lesson.track} • ${lesson.subject}`;
+      document.getElementById("player-lesson-title").textContent = lesson.title;
+      document.getElementById("lesson-iframe").src = `https://www.youtube.com/embed/${lesson.youtubeId}?autoplay=1`;
+
+      const isDone = (window.appState.currentUserProfile?.completedLessonIds || []).includes(lessonId);
+      document.getElementById("btn-mark-lesson-done").textContent = isDone ? "✓ Aula Concluída" : "Marcar como Concluída";
+
+      renderLessons();
+      document.getElementById("active-lesson-player-box").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.toggleCurrentLessonComplete = async function () {
+      const p = window.appState.currentUserProfile;
+      const lessonId = window.appState.activeLessonId;
+      if (!p || !lessonId) return;
+
+      p.completedLessonIds = p.completedLessonIds || [];
+      if (p.completedLessonIds.includes(lessonId)) {
+        p.completedLessonIds = p.completedLessonIds.filter((id) => id !== lessonId);
+        showToast("Aula desmarcada.");
+      } else {
+        p.completedLessonIds.push(lessonId);
+        showToast("Aula marcada como concluída!");
+      }
+
+      document.getElementById("btn-mark-lesson-done").textContent = p.completedLessonIds.includes(lessonId)
+        ? "✓ Aula Concluída"
+        : "Marcar como Concluída";
+
+      refreshUserUI();
+      renderLessons();
+
+      if (firebaseReady && window.appState.firebaseUser) {
+        try {
+          await updateDoc(doc(db, "artifacts", appId, "public", "data", "users_registry", p.id), {
+            completedLessonIds: p.completedLessonIds
+          });
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+    };
+
+    // =========================================================================
+    // 8. QUESTÕES NATIVAS + CADERNO DE ERROS AUTOMÁTICO + PASSO A PASSO + IA
+    // =========================================================================
+    function getAllQuestions() {
+      return [...BASE_QUESTIONS, ...window.appState.customQuestions];
+    }
+
+    window.renderQuestions = function () {
+      const track = window.appState.globalTrack;
+      const subject = document.getElementById("question-subject-filter")?.value || "TODAS";
+      const allQ = getAllQuestions();
+
+      const filtered = allQ.filter((q) => {
+        const matchTrack = track === "TODAS" || q.track === track;
+        const matchSub = subject === "TODAS" || q.subject === subject;
+        return matchTrack && matchSub;
+      });
+
+      const container = document.getElementById("questions-list");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 rounded-2xl border border-white/25 text-center text-sm text-white/70">Nenhuma questão encontrada para este filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((q, index) => buildQuestionCardHTML(q, index, false)).join("");
+    };
+
+    function buildQuestionCardHTML(q, index, isErrorMode) {
+      const letters = ["A", "B", "C", "D"];
+      return `
+        <div id="q-card-${isErrorMode ? "err-" : ""}${q.id}" class="bw-card rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded bg-white text-black text-xs font-black uppercase">${q.track}</span>
+              <span class="px-2.5 py-1 rounded border border-white/40 text-xs font-bold uppercase">${q.subject}</span>
+              <span class="text-xs font-mono-tech text-white/60">${q.banca || "Padrão Militar"}</span>
+            </div>
+            <span class="text-xs font-mono-tech text-white/50">#${index + 1}</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold leading-relaxed text-white">${q.statement}</p>
+
+          <div class="space-y-2.5">
+            ${q.options.map((opt, optIdx) => `
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-white/25 bg-black hover:border-white cursor-pointer transition">
+                <input type="radio" name="opt-${isErrorMode ? "err-" : ""}${q.id}" value="${optIdx}" class="mt-1 accent-white" />
+                <span class="text-xs sm:text-sm"><strong>${letters[optIdx]})</strong> ${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="submitNativeAnswer('${q.id}', ${isErrorMode})" class="px-5 py-2.5 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+              Responder Questão
+            </button>
+            <button onclick="openStepByStepHelpModal('${q.id}')" class="px-4 py-2.5 rounded-xl bw-btn-outline text-xs uppercase tracking-wider cursor-pointer">
+              Como Armar Passo a Passo + IA
+            </button>
+          </div>
+
+          <div id="feedback-${isErrorMode ? "err-" : ""}${q.id}" class="hidden p-4 rounded-xl border border-white bg-black space-y-2 text-xs sm:text-sm"></div>
+        </div>
+      `;
+    }
+
+    window.submitNativeAnswer = async function (questionId, isErrorMode) {
+      const q = getAllQuestions().find((item) => item.id === questionId);
+      if (!q) return;
+
+      const prefix = isErrorMode ? "err-" : "";
+      const selected = document.querySelector(`input[name="opt-${prefix}${questionId}"]:checked`);
+      if (!selected) {
+        showToast("Selecione uma alternativa antes de responder.");
+        return;
+      }
+
+      const chosenIndex = parseInt(selected.value, 10);
+      const isCorrect = chosenIndex === q.correct;
+      const letters = ["A", "B", "C", "D"];
+      const feedbackEl = document.getElementById(`feedback-${prefix}${questionId}`);
+      feedbackEl.classList.remove("hidden");
+
+      const p = window.appState.currentUserProfile;
+      if (p) {
+        p.answeredCount = (p.answeredCount || 0) + 1;
+        p.wrongQuestionIds = p.wrongQuestionIds || [];
+
+        if (isCorrect) {
+          p.correctCount = (p.correctCount || 0) + 1;
+          // Se estava no Caderno de Erros e acertou na revisão, remove do caderno
+          if (p.wrongQuestionIds.includes(questionId)) {
+            p.wrongQuestionIds = p.wrongQuestionIds.filter((id) => id !== questionId);
+            showToast("Excelente! Questão dominada e removida do Caderno de Erros.");
+          } else {
+            showToast("Resposta correta! +1 acerto registrado.");
+          }
+        } else {
+          // Adiciona automaticamente ao Caderno de Erros
+          if (!p.wrongQuestionIds.includes(questionId)) {
+            p.wrongQuestionIds.push(questionId);
+          }
+          showToast("Questão enviada automaticamente para o seu Caderno de Erros!");
+        }
+
+        refreshUserUI();
+
+        if (firebaseReady && window.appState.firebaseUser) {
+          try {
+            await updateDoc(doc(db, "artifacts", appId, "public", "data", "users_registry", p.id), {
+              answeredCount: p.answeredCount,
+              correctCount: p.correctCount,
+              wrongQuestionIds: p.wrongQuestionIds
+            });
+          } catch (err) {
+            console.warn(err);
+          }
+        }
+      }
+
+      feedbackEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded ${isCorrect ? "bg-white text-black" : "border border-white text-white"} text-xs font-black uppercase">
+            ${isCorrect ? "✓ ACERTOU NA MOSCA" : "✕ ERROU — ADICIONADA AO CADERNO DE ERROS"}
+          </span>
+          <span class="font-mono-tech text-xs">Gabarito: <strong>${letters[q.correct]}</strong></span>
+        </div>
+        <p class="text-white/85 leading-relaxed pt-1">${q.explanation}</p>
+        ${!isCorrect ? `
+          <div class="pt-2">
+            <button onclick="openStepByStepHelpModal('${q.id}')" class="px-4 py-2 rounded-lg bg-white text-black text-xs font-black uppercase tracking-wider cursor-pointer">
+              Abrir Ajuda Passo a Passo + Explicação IA
+            </button>
+          </div>
+        ` : ""}
+      `;
+
+      if (isErrorMode && isCorrect) {
+        setTimeout(() => renderErrorNotebook(), 1400);
+      }
+    };
+
+    // Renderizar Caderno de Erros
+    window.renderErrorNotebook = function () {
+      const p = window.appState.currentUserProfile;
+      const wrongIds = p?.wrongQuestionIds || [];
+      const container = document.getElementById("error-notebook-list");
+
+      if (wrongIds.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-white/30 bg-[#080808] p-10 text-center space-y-3">
+            <div class="text-lg font-black uppercase">Seu Caderno de Erros está zerado!</div>
+            <p class="text-xs sm:text-sm text-white/70 max-w-md mx-auto">
+              Sempre que você errar uma questão na aba "Questões Nativas", ela aparecerá automaticamente aqui para revisão focada.
+            </p>
+            <button onclick="switchMainTab('questoes')" class="px-5 py-2.5 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+              Treinar Questões Agora
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const allQ = getAllQuestions();
+      const wrongQuestions = allQ.filter((q) => wrongIds.includes(q.id));
+      container.innerHTML = wrongQuestions.map((q, idx) => buildQuestionCardHTML(q, idx, true)).join("");
+    };
+
+    // Modal de Ajuda Passo a Passo (Como Armar a Questão + IA Gemini)
+    window.openStepByStepHelpModal = async function (questionId) {
+      const q = getAllQuestions().find((item) => item.id === questionId);
+      if (!q) return;
+
+      const letters = ["A", "B", "C", "D"];
+      const stepsHTML = (q.howToBuild || [
+        "Passo 1: Leia o comando final da questão para identificar exatamente o que a banca exige.",
+        "Passo 2: Grife palavras-chave (exceto, incorreta, exclusivamente, sempre) e elimine duas alternativas absurdas.",
+        "Passo 3: Compare as duas restantes aplicando a regra seca da lei ou fórmula."
+      ]).map((step) => `
+        <div class="p-3.5 rounded-xl border border-white/25 bg-black text-xs sm:text-sm">
+          ${step}
+        </div>
+      `).join("");
+
+      openModal(
+        "Ajuda Passo a Passo • Como Armar a Questão + IA",
+        `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl border border-white/30 bg-black">
+              <span class="text-[10px] font-black uppercase tracking-widest text-white/60">${q.track} • ${q.subject}</span>
+              <p class="font-bold mt-1">${q.statement}</p>
+              <p class="text-xs text-white/70 mt-2">Gabarito Oficial: <strong>${letters[q.correct]}) ${q.options[q.correct]}</strong></p>
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-xs font-black uppercase tracking-widest text-white">1. Roteiro Estruturado (Como Armar do Zero):</h4>
+              ${stepsHTML}
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-white/20">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase tracking-widest text-white">2. Explicação Detalhada do Tutor IA:</h4>
+                <span class="text-[10px] font-mono-tech text-white/60">Gemini AI</span>
+              </div>
+              <div id="modal-ai-question-explanation" class="p-4 rounded-xl border border-white bg-black text-xs sm:text-sm leading-relaxed">
+                Analisando a questão e preparando explicação tática passo a passo...
+              </div>
+            </div>
+          </div>
+        `
+      );
+
+      // Chamar Gemini API para explicar como armar e resolver a questão
+      const prompt = `Você é um instrutor de elite para concursos militares (Black Estudos). Explique de forma objetiva, didática e passo a passo como o aluno deve armar o raciocínio para resolver esta questão e por que o gabarito é a letra ${letters[q.correct]}:\n\nQuestão: ${q.statement}\nAlternativas:\nA) ${q.options[0]}\nB) ${q.options[1]}\nC) ${q.options[2]}\nD) ${q.options[3]}`;
+      const aiResponse = await callGeminiTextAPI(prompt, "Seja direto, didático e use tópicos curtos.");
+      const targetBox = document.getElementById("modal-ai-question-explanation");
+      if (targetBox) {
+        targetBox.innerHTML = formatMarkdownSimple(aiResponse);
+      }
+    };
+
+    // =========================================================================
+    // 9. PROVAS ANTERIORES (RESOLVER NO SITE + BAIXAR / EXPORTAR)
+    // =========================================================================
+    window.renderExams = function () {
+      const track = window.appState.globalTrack;
+      const filtered = EXAMS_DATA.filter((ex) => track === "TODAS" || ex.track === track);
+      const grid = document.getElementById("exams-grid");
+
+      grid.innerHTML = filtered.map((ex) => `
+        <div class="bw-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded bg-white text-black text-xs font-black uppercase">${ex.track}</span>
+              <span class="text-xs font-mono-tech text-white/60">${ex.banca} • ${ex.durationMinutes} min</span>
+            </div>
+            <h4 class="text-base font-black leading-snug pt-1">${ex.title}</h4>
+            <p class="text-xs text-white/70">Contém ${ex.questionIds.length} questões oficiais no padrão da banca para resolução imediata ou download.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
+            <button onclick="startIntegratedExam('${ex.id}')" class="py-2.5 px-3 rounded-xl bw-btn-primary text-xs uppercase tracking-wider cursor-pointer">
+              Resolver Aqui
+            </button>
+            <button onclick="downloadExamFile('${ex.id}')" class="py-2.5 px-3 rounded-xl bw-btn-outline text-xs uppercase tracking-wider cursor-pointer">
+              Baixar Prova
+            </button>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    window.startIntegratedExam = function (examId) {
+      const exam = EXAMS_DATA.find((e) => e.id === examId);
+      if (!exam) return;
+
+      const allQ = getAllQuestions();
+      const examQuestions = exam.questionIds.map((id) => allQ.find((q) => q.id === id)).filter(Boolean);
+      const letters = ["A", "B", "C", "D"];
+
+      const container = document.getElementById("active-exam-container");
+      container.classList.remove("hidden");
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/20 pb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-white text-black text-[10px] font-black uppercase">Modo Simulado Ativo</span>
+            <h3 class="text-xl font-black mt-1">${exam.title}</h3>
+          </div>
+          <button onclick="closeIntegratedExam()" class="px-3.5 py-2 rounded-xl border border-white text-xs font-bold uppercase hover:bg-white hover:text-black cursor-pointer">
+            Fechar Prova
+          </button>
+        </div>
+
+        <div class="space-y-6">
+          ${examQuestions.map((q, idx) => `
+            <div class="p-4 rounded-xl border border-white/25 bg-black space-y-3">
+              <div class="text-xs font-mono-tech text-white/60">QUESTÃO ${idx + 1} • ${q.subject}</div>
+              <p class="text-sm font-semibold">${q.statement}</p>
+              <div class="space-y-2">
+                ${q.options.map((opt, oIdx) => `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-white/20 hover:border-white cursor-pointer text-xs sm:text-sm">
+                    <input type="radio" name="exam-q-${q.id}" value="${oIdx}" class="mt-1 accent-white" />
+                    <span><strong>${letters[oIdx]})</strong> ${opt}</span>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/20">
+          <button onclick="gradeIntegratedExam('${exam.id}')" class="px-6 py-3 rounded-xl bw-btn-primary text-xs uppercase tracking-widest cursor-pointer">
+            Finalizar e Corrigir Prova
+          </button>
+          <button onclick="downloadExamFile('${exam.id}')" class="px-4 py-3 rounded-xl bw-btn-outline text-xs uppercase tracking-wider cursor-pointer">
+            Exportar Caderno + Gabarito
+          </button>
+        </div>
+        <div id="exam-result-summary" class="hidden p-5 rounded-xl border-2 border-white bg-black space-y-2"></div>
+      `;
+      container.scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.closeIntegratedExam = function () {
+      document.getElementById("active-exam-container").classList.add("hidden");
+    };
+
+    window.gradeIntegratedExam = function (examId) {
+      const exam = EXAMS_DATA.find((e) => e.id === examId);
+      if (!exam) return;
+      const allQ = getAllQuestions();
+      const examQuestions = exam.questionIds.map((id) => allQ.find((q) => q.id === id)).filter(Boolean);
+      const letters = ["A", "B", "C", "D"];
+
+      let hits = 0;
+      const details = examQuestions.map((q, idx) => {
+        const sel = document.querySelector(`input[name="exam-q-${q.id}"]:checked`);
+        const chosen = sel ? parseInt(sel.value, 10) : -1;
+        const ok = chosen === q.correct;
+        if (ok) hits++;
+        return `<li class="text-xs">Questão ${idx + 1}: ${ok ? "✓ Acertou" : `✕ Errou (Seu: ${chosen >= 0 ? letters[chosen] : "Em branco"} | Oficial: ${letters[q.correct]})`}</li>`;
+      }).join("");
+
+      const pct = Math.round((hits / examQuestions.length) * 100);
+      const summaryBox = document.getElementById("exam-result-summary");
+      summaryBox.classList.remove("hidden");
+      summaryBox.innerHTML = `
+        <div class="text-lg font-black uppercase">Resultado do Simulado: ${hits}/${examQuestions.length} (${pct}%)</div>
+        <ul class="space-y-1 pt-1 text-white/85">${details}</ul>
+      `;
+      showToast(`Prova corrigida! Aproveitamento: ${pct}%`);
+    };
+
+    // Baixar/Exportar Prova Completa + Gabarito sem sair do site
+    window.downloadExamFile = function (examId) {
+      const exam = EXAMS_DATA.find((e) => e.id === examId);
+      if (!exam) return;
+      const allQ = getAllQuestions();
+      const examQuestions = exam.questionIds.map((id) => allQ.find((q) => q.id === id)).filter(Boolean);
+      const letters = ["A", "B", "C", "D"];
+
+      let content = `====================================================================\n`;
+      content += `BLACK ESTUDOS — CONCURSOS MILITARES\n`;
+      content += `${exam.title.toUpperCase()}\n`;
+      content += `Concurso: ${exam.track} | Banca: ${exam.banca}\n`;
+      content += `====================================================================\n\n`;
+
+      examQuestions.forEach((q, idx) => {
+        content += `QUESTÃO ${idx + 1} (${q.subject})\n`;
+        content += `${q.statement}\n`;
+        q.options.forEach((opt, oIdx) => {
+          content += `  ${letters[oIdx]}) ${opt}\n`;
+        });
+        content += `\n`;
+      });
+
+      content += `====================================================================\n`;
+      content += `GABARITO OFICIAL COMENTADO\n`;
+      content += `====================================================================\n`;
+      examQuestions.forEach((q, idx) => {
+        content += `Questão ${idx + 1}: Letra ${letters[q.correct]} — ${q.explanation}\n\n`;
+      });
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BlackEstudos_${exam.track.replace(/\s+/g, "_")}_Prova_Gabarito.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Prova e gabarito exportados com sucesso!");
+    };
+
+    // =========================================================================
+    // 10. RANKING & BÔNUS (TOP 1 SEMANA / TOP 1 MÊS)
+    // =========================================================================
+    function renderRanking() {
+      const users = [...window.appState.allUsers];
+      if (users.length === 0 && window.appState.currentUserProfile) {
+        users.push(window.appState.currentUserProfile);
+      }
+
+      // Ordenar por horas totais
+      const byTotal = [...users].sort((a, b) => (b.totalSeconds || 0) - (a.totalSeconds || 0));
+      const byWeek = [...users].sort((a, b) => (b.weeklySeconds || b.totalSeconds || 0) - (a.weeklySeconds || a.totalSeconds || 0));
+      const byMonth = [...users].sort((a, b) => (b.monthlySeconds || b.totalSeconds || 0) - (a.monthlySeconds || a.totalSeconds || 0));
+
+      if (byWeek[0]) {
+        document.getElementById("top-week-name").textContent = byWeek[0].name;
+        document.getElementById("top-week-hours").textContent = `${((byWeek[0].weeklySeconds || byWeek[0].totalSeconds || 0) / 3600).toFixed(2)} horas estudadas`;
+      }
+      if (byMonth[0]) {
+        document.getElementById("top-month-name").textContent = byMonth[0].name;
+        document.getElementById("top-month-hours").textContent = `${((byMonth[0].monthlySeconds || byMonth[0].totalSeconds || 0) / 3600).toFixed(2)} horas estudadas`;
+      }
+
+      const tbody = document.getElementById("ranking-table-body");
+      tbody.innerHTML = byTotal.map((u, idx) => {
+        const hrs = ((u.totalSeconds || 0) / 3600).toFixed(2);
+        let badge = "Recruta Corvo";
+        if (idx === 0) badge = "★ TOP 1 ELITE (Bônus Ativo)";
+        else if (parseFloat(hrs) >= 10) badge = "Corvo Veterano";
+        else if (parseFloat(hrs) >= 2) badge = "Soldado Combatente";
+
+        return `
+          <tr class="hover:bg-white/5">
+            <td class="py-3.5 px-6 font-mono-tech font-black">#${idx + 1}</td>
+            <td class="py-3.5 px-6 font-bold">${u.name} ${u.isOwner ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-white text-black text-[9px] font-black">COMANDO</span>' : ""}</td>
+            <td class="py-3.5 px-6 text-xs uppercase text-white/70">${u.preferredTrack || "Geral"}</td>
+            <td class="py-3.5 px-6 font-mono-tech font-bold">${hrs} h</td>
+            <td class="py-3.5 px-6 text-xs font-extrabold">${badge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 11. INTELIGÊNCIA ARTIFICIAL INTEGRADA (TUTOR + GERADOR DE PLANO)
+    // =========================================================================
+    async function callGeminiTextAPI(userPrompt, systemPrompt) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: {
+          parts: [{ text: systemPrompt || "Você é o Tutor Militar IA da plataforma Black Estudos Concursos Militares. Responda em português do Brasil, de forma objetiva, disciplinada e didática." }]
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          throw new Error("Empty candidate");
+        } catch (err) {
+          if (attempt === delays.length) {
+            return "Não foi possível conectar ao servidor da IA neste instante. Verifique sua conexão e tente novamente.";
+          }
+          await new Promise((res) => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    function formatMarkdownSimple(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    window.sendTutorMessage = async function (e) {
+      e.preventDefault();
+      const input = document.getElementById("ai-tutor-input");
+      const question = input.value.trim();
+      if (!question) return;
+
+      input.value = "";
+      const chatBox = document.getElementById("ai-chat-messages");
+
+      chatBox.innerHTML += `
+        <div class="p-4 rounded-2xl bg-white text-black ml-8">
+          <span class="block text-[10px] font-black uppercase tracking-widest text-black/60 mb-1">Você</span>
+          <p class="font-medium">${formatMarkdownSimple(question)}</p>
+        </div>
+      `;
+
+      const loadingId = "ai-load-" + Date.now();
+      chatBox.innerHTML += `
+        <div id="${loadingId}" class="p-4 rounded-2xl border border-white/30 bg-black mr-8">
+          <span class="block text-[10px] font-black uppercase tracking-widest text-white/60 mb-1">Tutor Black Estudos</span>
+          <p class="text-white/70 animate-pulse">Processando resposta tática...</p>
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const reply = await callGeminiTextAPI(question);
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) {
+        loadEl.innerHTML = `
+          <span class="block text-[10px] font-black uppercase tracking-widest text-white/60 mb-1">Tutor Black Estudos</span>
+          <div class="leading-relaxed">${formatMarkdownSimple(reply)}</div>
+        `;
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    };
+
+    window.generateStudyPlanWithAI = async function (e) {
+      e.preventDefault();
+      const course = document.getElementById("ai-plan-course").value;
+      const hoursPerDay = document.getElementById("ai-plan-hours").value;
+      const weakness = document.getElementById("ai-plan-weakness").value.trim();
+      const selectedDays = Array.from(document.querySelectorAll(".ai-day-cb:checked")).map((cb) => cb.value);
+
+      if (selectedDays.length === 0) {
+        showToast("Selecione pelo menos 1 dia da semana.");
+        return;
+      }
+
+      const btn = document.getElementById("btn-generate-plan");
+      btn.disabled = true;
+      btn.textContent = "Montando Escala Tática...";
+
+      const chatBox = document.getElementById("ai-chat-messages");
+      const loadingId = "ai-plan-" + Date.now();
+      chatBox.innerHTML += `
+        <div id="${loadingId}" class="p-4 rounded-2xl border-2 border-white bg-black">
+          <span class="block text-[10px] font-black uppercase tracking-widest text-white/60 mb-1">Gerador de Plano • ${course}</span>
+          <p class="text-white/70 animate-pulse">Estruturando seu plano semanal de ${hoursPerDay}h/dia nos dias: ${selectedDays.join(", ")}...</p>
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const prompt = `Monte um Plano de Estudos Semanal completo e prático para o concurso ${course}.
+Disponibilidade: ${hoursPerDay} horas líquidas por dia.
+Dias da semana disponíveis: ${selectedDays.join(", ")}.
+Maior dificuldade do aluno: ${weakness || "Equilibrar todas as matérias do edital"}.
+Regras: Divida cada dia em blocos objetivos (Teoria/Videoaula, Resolução de Questões Nativas e Revisão do Caderno de Erros). Use formatação limpa por dia da semana.`;
+
+      const planText = await callGeminiTextAPI(prompt);
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) {
+        loadEl.innerHTML = `
+          <span class="block text-[10px] font-black uppercase tracking-widest text-white mb-2">★ PLANO DE ESTUDOS PERSONALIZADO — ${course}</span>
+          <div class="leading-relaxed text-xs sm:text-sm">${formatMarkdownSimple(planText)}</div>
+        `;
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Gerar Plano de Estudos IA";
+      chatBox.scrollTop = chatBox.scrollHeight;
+      showToast("Plano de estudos gerado com sucesso!");
+    };
+
+    window.clearAIChat = function () {
+      document.getElementById("ai-chat-messages").innerHTML = `
+        <div class="p-4 rounded-2xl border border-white/30 bg-black">
+          <span class="block text-[10px] font-black uppercase tracking-widest text-white/60 mb-1">Tutor Black Estudos</span>
+          <p>Chat reiniciado. Envie sua dúvida ou gere um novo plano de estudos ao lado.</p>
+        </div>
+      `;
+    };
+
+    // =========================================================================
+    // 12. PAINEL CENTRAL DO DONO (MÉTRICAS DE ACESSO, E-MAILS E GESTÃO)
+    // =========================================================================
+    function renderOwnerDashboard() {
+      if (!window.appState.currentUserProfile?.isOwner) return;
+
+      const users = window.appState.allUsers;
+      const totalUnique = users.length;
+      const totalLogins = users.reduce((acc, u) => acc + (u.loginCount || 1), 0);
+      const totalSec = users.reduce((acc, u) => acc + (u.totalSeconds || 0), 0);
+
+      document.getElementById("owner-unique-users").textContent = totalUnique;
+      document.getElementById("owner-total-logins").textContent = totalLogins;
+      document.getElementById("owner-platform-hours").textContent = (totalSec / 3600).toFixed(2) + " h";
+
+      const tbody = document.getElementById("owner-users-table-body");
+      tbody.innerHTML = users.map((u) => `
+        <tr class="hover:bg-white/5">
+          <td class="py-3.5 px-6 font-bold">
+            ${u.name}
+            ${u.isOwner ? '<span class="ml-1.5 px-2 py-0.5 rounded bg-white text-black text-[9px] font-black uppercase">DONO</span>' : ""}
+          </td>
+          <td class="py-3.5 px-6 font-mono-tech text-xs">${u.email}</td>
+          <td class="py-3.5 px-6 text-xs text-white/70">${u.lastAccess || "Agora"}</td>
+          <td class="py-3.5 px-6 font-mono-tech font-bold">${u.loginCount || 1}x</td>
+          <td class="py-3.5 px-6 font-mono-tech">${((u.totalSeconds || 0) / 3600).toFixed(2)} h</td>
+        </tr>
+      `).join("");
+    }
+
+    window.exportAccessReportCSV = function () {
+      const users = window.appState.allUsers;
+      let csv = "Nome,Email,Ultimo_Acesso,Total_Acessos,Horas_Estudadas\n";
+      users.forEach((u) => {
+        csv += `"${u.name}","${u.email}","${u.lastAccess || ""}",${u.loginCount || 1},${((u.totalSeconds || 0) / 3600).toFixed(2)}\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "BlackEstudos_Relatorio_Acessos.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Relatório de acessos e e-mails baixado!");
+    };
+
+    window.publishAnnouncement = async function () {
+      const text = document.getElementById("owner-announcement-input").value.trim();
+      if (!text) return;
+      window.appState.announcement = text;
+      document.getElementById("announcement-text").textContent = text;
+      document.getElementById("owner-announcement-input").value = "";
+
+      if (firebaseReady && window.appState.firebaseUser) {
+        try {
+          await setDoc(doc(db, "artifacts", appId, "public", "data", "platform_config", "main"), {
+            announcement: text
+          }, { merge: true });
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+      showToast("Ordem do Dia atualizada para todos os alunos!");
+    };
+
+    window.addCustomQuestionByOwner = async function () {
+      const track = document.getElementById("new-q-track").value;
+      const subject = document.getElementById("new-q-subject").value.trim() || "Conhecimentos Específicos";
+      const statement = document.getElementById("new-q-statement").value.trim();
+      const optA = document.getElementById("new-q-optA").value.trim();
+      const optB = document.getElementById("new-q-optB").value.trim();
+      const optC = document.getElementById("new-q-optC").value.trim();
+      const optD = document.getElementById("new-q-optD").value.trim();
+      const correct = parseInt(document.getElementById("new-q-correct").value, 10);
+      const howto = document.getElementById("new-q-howto").value.trim();
+
+      if (!statement || !optA || !optB || !optC || !optD) {
+        showToast("Preencha o enunciado e as 4 alternativas.");
+        return;
+      }
+
+      const newQ = {
+        track,
+        banca: "Inédita Black Estudos",
+        subject,
+        statement,
+        options: [optA, optB, optC, optD],
+        correct,
+        explanation: howto || "Questão cadastrada pelo Comando Black Estudos.",
+        howToBuild: [howto || "Passo 1: Identifique o comando central da questão e elimine os distratores."]
+      };
+
+      if (firebaseReady && window.appState.firebaseUser) {
+        try {
+          await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_questions"), newQ);
+        } catch (err) {
+          console.warn(err);
+        }
+      } else {
+        window.appState.customQuestions.push({ id: "custom-" + Date.now(), ...newQ });
+        renderQuestions();
+      }
+
+      document.getElementById("new-q-statement").value = "";
+      document.getElementById("new-q-optA").value = "";
+      document.getElementById("new-q-optB").value = "";
+      document.getElementById("new-q-optC").value = "";
+      document.getElementById("new-q-optD").value = "";
+      document.getElementById("new-q-howto").value = "";
+      showToast("Nova questão adicionada ao banco nativo!");
+    };
+
+    // =========================================================================
+    // 13. UTILITÁRIOS DE MODAL E TOAST (SEM ALERT)
+    // =========================================================================
+    window.openModal = function (title, bodyHTML) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHTML;
+      const modal = document.getElementById("custom-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeModal = function () {
+      const modal = document.getElementById("custom-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    window.showToast = function (message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "pointer-events-auto bg-white text-black border-2 border-black px-4 py-3 rounded-xl shadow-2xl text-xs font-black uppercase tracking-wide transition-all duration-300";
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    };
+
+    // Inicializar conexão com banco de dados ao carregar
+    window.addEventListener("load", () => {
+      initFirebaseSession();
+    });
+  </script>
+</body>
+</html>
