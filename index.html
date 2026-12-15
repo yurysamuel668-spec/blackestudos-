@@ -2419,7 +2419,7 @@
       const content = getContent();
       const exam = (content.exams || []).find(item => item.id === examId);
       if (!exam) return;
-      openPdfDocument(exam.title, exam.pdfUrl, exam.id, Boolean(exam.hasBlob));
+      window.location.href = exam.pdfUrl;
     }
 
     // =========================================================================
