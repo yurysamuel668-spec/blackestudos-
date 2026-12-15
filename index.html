@@ -101,8 +101,33 @@
     </div>
   </div>
 
+  <!-- MODAL VISUALIZADOR EMBUTIDO DE PDF -->
+  <div id="pdf-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-obsidian-900 border border-tactical-gold/40 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 sm:px-6 py-3.5 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="file-text" class="w-5 h-5 text-tactical-gold shrink-0"></i>
+          <h3 id="pdf-viewer-title" class="text-sm sm:text-base font-bold text-white truncate">Visualizador de PDF</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="pdf-viewer-external" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-obsidian-700 text-xs font-semibold text-tactical-gold flex items-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Abrir em Nova Guia</span>
+          </a>
+          <button type="button" onclick="closePdfViewer()" class="p-2 rounded-xl bg-obsidian-950 hover:bg-red-500/20 text-zinc-300 hover:text-red-400 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-obsidian-950 relative">
+        <iframe id="pdf-viewer-frame" src="" class="w-full h-full border-0" title="Visualizador PDF"></iframe>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
-  <!-- TELA 1: AUTENTICAÇÃO (LOGIN, CADASTRO E CONFIGURAÇÃO DE CONTA MESTRA) -->
+  <!-- TELA 1: AUTENTICAÇÃO (ENTRAR & CRIAR CONTA GRATUITA)                  -->
   <!-- ===================================================================== -->
   <div id="auth-screen" class="min-h-screen flex flex-col lg:flex-row">
     <!-- Lado Esquerdo: Identidade Visual e Missão -->
@@ -141,7 +166,7 @@
           Visão estratégica e disciplina para conquistar sua farda.
         </h2>
         <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
-          A estrutura completa das plataformas mais caras do país agora aberta para você: videoaulas organizadas, banco de questões estilo militar e Cebraspe, caderno de erros automático, Lei Seca e controle de TAF.
+          A estrutura completa das plataformas mais caras do país agora aberta para você: videoaulas organizadas, acervo de provas e PDFs, banco de questões estilo militar e Cebraspe, caderno de erros automático, Lei Seca e controle de TAF.
         </p>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
@@ -155,7 +180,7 @@
           </div>
           <div class="bg-obsidian-850/80 border border-obsidian-800 p-3.5 rounded-xl col-span-2 sm:col-span-1">
             <p class="text-tactical-gold font-tactical text-xl font-bold">MÉTODO ATIVO</p>
-            <p class="text-xs text-zinc-400 mt-0.5">Questões, TAF e Lei Seca</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Provas, Questões, TAF e Lei Seca</p>
           </div>
         </div>
       </div>
@@ -163,10 +188,10 @@
       <!-- Rodapé -->
       <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500 border-t border-obsidian-800/80 pt-5">
         <span>© 2026 Black Estudos Concursos Militares</span>
-        <button type="button" onclick="toggleOwnerSetupModal(true)" class="text-zinc-400 hover:text-tactical-gold flex items-center gap-1.5 transition">
-          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span>Configurar Conta Mestra</span>
-        </button>
+        <span class="text-zinc-400 flex items-center gap-1.5">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-tactical-gold"></i>
+          <span>Ambiente Seguro</span>
+        </span>
       </div>
     </div>
 
@@ -183,11 +208,11 @@
           </button>
         </div>
 
-        <!-- FORMULÁRIO DE LOGIN -->
+        <!-- FORMULÁRIO DE LOGIN (APENAS GMAIL E SENHA) -->
         <form id="login-form" onsubmit="handleLogin(event)" class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl">
           <div>
             <h3 class="text-xl font-bold text-white">Acessar Plataforma</h3>
-            <p class="text-xs text-zinc-400 mt-1">Insira seu e-mail e senha para continuar seus estudos.</p>
+            <p class="text-xs text-zinc-400 mt-1">Já possui conta? Digite seu Gmail e sua senha para entrar.</p>
           </div>
 
           <div class="space-y-4">
@@ -218,9 +243,16 @@
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
 
+          <p class="text-center text-xs text-zinc-400 pt-1">
+            Primeiro acesso?
+            <button type="button" onclick="switchAuthTab('register')" class="text-tactical-gold font-bold hover:underline ml-1">
+              Criar conta gratuita agora
+            </button>
+          </p>
+
           <!-- Acesso Rápido de Demonstração -->
           <div class="pt-4 border-t border-obsidian-800 space-y-3">
-            <p class="text-[11px] text-zinc-500 uppercase tracking-wider font-semibold text-center">Acesso Rápido</p>
+            <p class="text-[11px] text-zinc-500 uppercase tracking-wider font-semibold text-center">Testar sem cadastro</p>
             <div class="grid grid-cols-1 gap-2.5">
               <button type="button" onclick="quickLogin('student')" class="py-2.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -230,11 +262,11 @@
           </div>
         </form>
 
-        <!-- FORMULÁRIO DE CADASTRO -->
+        <!-- FORMULÁRIO DE CADASTRO (NOME, GMAIL, SENHA E TRILHA) -->
         <form id="register-form" onsubmit="handleRegister(event)" class="hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl">
           <div>
             <h3 class="text-xl font-bold text-white">Criar Conta Gratuita</h3>
-            <p class="text-xs text-zinc-400 mt-1">Preencha seus dados para liberar seu painel de estudos.</p>
+            <p class="text-xs text-zinc-400 mt-1">Cadastre-se uma única vez. Nas próximas vezes, basta clicar em "Entrar".</p>
           </div>
 
           <div class="space-y-4">
@@ -297,46 +329,6 @@
     </div>
   </div>
 
-  <!-- MODAL PARA CONFIGURAR E-MAIL E SENHA MESTRA DO DONO -->
-  <div id="owner-setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-    <div class="bg-obsidian-900 border border-tactical-gold/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-xl bg-tactical-gold/15 text-tactical-gold">
-            <i data-lucide="crown" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-white">Conta Mestra do Dono</h3>
-            <p class="text-xs text-zinc-400">Defina suas credenciais exclusivas de administrador</p>
-          </div>
-        </div>
-        <button type="button" onclick="toggleOwnerSetupModal(false)" class="text-zinc-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form onsubmit="saveOwnerCredentials(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">E-mail do Dono</label>
-          <input type="email" id="setup-owner-email" required placeholder="seuemail@gmail.com"
-            class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-tactical-gold rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Senha Mestra</label>
-          <input type="password" id="setup-owner-password" required placeholder="Crie sua senha mestra"
-            class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-tactical-gold rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
-        </div>
-        <p class="text-[11px] text-zinc-400 bg-obsidian-950 p-3 rounded-xl border border-obsidian-800">
-          Somente o usuário autenticado com as credenciais mestras terá acesso ao <strong>Painel do Dono</strong> para publicar aulas, avisos e questões.
-        </p>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="toggleOwnerSetupModal(false)" class="px-4 py-2.5 rounded-xl bg-obsidian-800 text-zinc-300 text-xs font-semibold">Fechar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-tactical-gold hover:bg-tactical-amber text-obsidian-950 text-xs font-bold">Salvar Credenciais</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- ===================================================================== -->
   <!-- TELA 2: PLATAFORMA PRINCIPAL (ÁREA DO ALUNO + PAINEL DO DONO)         -->
   <!-- ===================================================================== -->
@@ -383,6 +375,15 @@
 
         <!-- Navegação Principal -->
         <nav class="p-3 mt-2 space-y-1">
+          <!-- ABA EXCLUSIVA DO DONO NO TOPO DO MENU QUANDO LOGADO COMO DONO -->
+          <div id="owner-nav-section" class="hidden pb-3 mb-2 border-b border-obsidian-800">
+            <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-tactical-gold mb-2">Comando Supremo</p>
+            <button type="button" onclick="navigateTo('admin')" data-nav="admin" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold bg-tactical-gold/10 border border-tactical-gold/30 text-tactical-gold hover:bg-tactical-gold/20 transition">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+              <span>Painel do Dono</span>
+            </button>
+          </div>
+
           <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2">Base de Operações</p>
 
           <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-obsidian-800 transition">
@@ -393,6 +394,14 @@
           <button type="button" onclick="navigateTo('lessons')" data-nav="lessons" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-obsidian-800 transition">
             <i data-lucide="play-circle" class="w-4 h-4"></i>
             <span>Videoaulas &amp; PDFs</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('exams')" data-nav="exams" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-obsidian-800 transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="folder-open" class="w-4 h-4 text-tactical-gold"></i>
+              <span>Provas &amp; PDFs</span>
+            </div>
+            <span id="sidebar-exams-count" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-tactical-gold/15 text-tactical-gold">0</span>
           </button>
 
           <button type="button" onclick="navigateTo('questions')" data-nav="questions" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-obsidian-800 transition">
@@ -424,15 +433,6 @@
             <i data-lucide="dumbbell" class="w-4 h-4"></i>
             <span>Controle de TAF</span>
           </button>
-
-          <!-- ABA EXCLUSIVA DO DONO (OCULTA PARA ALUNOS) -->
-          <div id="owner-nav-section" class="hidden pt-4">
-            <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-tactical-gold mb-2">Comando Supremo</p>
-            <button type="button" onclick="navigateTo('admin')" data-nav="admin" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold bg-tactical-gold/10 border border-tactical-gold/30 text-tactical-gold hover:bg-tactical-gold/20 transition">
-              <i data-lucide="crown" class="w-4 h-4"></i>
-              <span>Painel do Dono</span>
-            </button>
-          </div>
         </nav>
       </div>
 
@@ -528,9 +528,9 @@
                 <i data-lucide="play-circle" class="w-4 h-4"></i>
                 <span>Retomar Última Aula</span>
               </button>
-              <button type="button" onclick="navigateTo('questions')" class="flex-1 md:flex-initial px-5 py-3.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-                <i data-lucide="check-square" class="w-4 h-4 text-tactical-gold"></i>
-                <span>Resolver Questões</span>
+              <button type="button" onclick="navigateTo('exams')" class="flex-1 md:flex-initial px-5 py-3.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="folder-open" class="w-4 h-4 text-tactical-gold"></i>
+                <span>Provas em PDF</span>
               </button>
             </div>
           </div>
@@ -604,6 +604,17 @@
             <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 space-y-4">
               <h3 class="font-tactical text-xl font-bold text-white">Arsenal Tático</h3>
               <div class="space-y-2.5">
+                <button type="button" onclick="navigateTo('exams')" class="w-full p-3.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-800 flex items-center justify-between transition text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400"><i data-lucide="folder-open" class="w-4 h-4"></i></div>
+                    <div>
+                      <p class="text-sm font-bold text-white">Provas Anteriores &amp; PDFs</p>
+                      <p class="text-[11px] text-zinc-400">Baixe e abra provas por banca e matéria</p>
+                    </div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+                </button>
+
                 <button type="button" onclick="navigateTo('leiseca')" class="w-full p-3.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-800 flex items-center justify-between transition text-left">
                   <div class="flex items-center gap-3">
                     <div class="p-2 rounded-lg bg-tactical-gold/10 text-tactical-gold"><i data-lucide="scale" class="w-4 h-4"></i></div>
@@ -621,17 +632,6 @@
                     <div>
                       <p class="text-sm font-bold text-white">Controle de TAF</p>
                       <p class="text-[11px] text-zinc-400">Corrida, Barra, Flexão e Abdominal</p>
-                    </div>
-                  </div>
-                  <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
-                </button>
-
-                <button type="button" onclick="navigateTo('flashcards')" class="w-full p-3.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-800 flex items-center justify-between transition text-left">
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400"><i data-lucide="layers" class="w-4 h-4"></i></div>
-                    <div>
-                      <p class="text-sm font-bold text-white">Flashcards de Revisão</p>
-                      <p class="text-[11px] text-zinc-400">Fórmulas, prazos e súmulas</p>
                     </div>
                   </div>
                   <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
@@ -702,12 +702,12 @@
 
                   <!-- Botão PDF + Anotações Pessoais -->
                   <div class="pt-4 border-t border-obsidian-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <a id="current-lesson-pdf" href="esa.pdf" target="_blank" rel="noopener noreferrer"
+                    <button type="button" id="current-lesson-pdf-btn"
                       class="px-4 py-2.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-tactical-gold/40 text-tactical-gold text-xs font-bold flex items-center justify-center gap-2 transition">
                       <i data-lucide="file-text" class="w-4 h-4"></i>
                       <span id="current-lesson-pdf-label">Abrir Apostila / Lista em PDF</span>
-                    </a>
-                    <span class="text-[11px] text-zinc-500 text-center sm:text-right">Abre direto da pasta do site • Progresso salvo automaticamente</span>
+                    </button>
+                    <span class="text-[11px] text-zinc-500 text-center sm:text-right">Suporta PDFs enviados do celular e arquivos do repositório</span>
                   </div>
 
                   <!-- Bloco de Anotações da Aula -->
@@ -730,6 +730,39 @@
                 <!-- Lista renderizada via JS -->
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SEÇÃO 2B: PROVAS & PDFS (ACERVO POR CARREIRA E MATÉRIA)         -->
+        <!-- =============================================================== -->
+        <section id="section-exams" class="app-section hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-tactical text-2xl sm:text-3xl font-bold text-white">Provas Anteriores &amp; Apostilas PDF</h2>
+              <p class="text-xs sm:text-sm text-zinc-400">Acesse provas e materiais em PDF organizados por concurso e matéria. Toque em <strong>Abrir PDF</strong> para visualizar ou baixar.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-2.5"></i>
+                <input type="text" id="exam-search-input" oninput="renderExamsList()" placeholder="Buscar prova ou matéria..."
+                  class="bg-obsidian-900 border border-obsidian-700 focus:border-tactical-gold rounded-xl pl-9 pr-3.5 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none" />
+              </div>
+
+              <select id="exam-subject-filter" onchange="renderExamsList()" class="bg-obsidian-900 border border-obsidian-700 text-white text-xs sm:text-sm rounded-xl px-3.5 py-2 outline-none focus:border-tactical-gold">
+                <option value="ALL">Todas as Matérias</option>
+              </select>
+
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-800 text-xs text-zinc-300 cursor-pointer select-none">
+                <input type="checkbox" id="exam-all-careers-check" onchange="renderExamsList()" class="rounded accent-amber-500" />
+                <span>Mostrar todos os concursos</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="exams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Renderizado via JS -->
           </div>
         </section>
 
@@ -934,8 +967,12 @@
                 <i data-lucide="crown" class="w-6 h-6"></i>
               </div>
               <div>
-                <h2 class="font-tactical text-2xl sm:text-3xl font-bold text-white">Painel de Comando do Dono</h2>
-                <p class="text-xs sm:text-sm text-zinc-300">Publique suas videoaulas, PDFs, avisos oficiais e questões diretamente na plataforma.</p>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-obsidian-950 border border-tactical-gold/40 text-tactical-gold text-[10px] font-bold uppercase">Acesso Exclusivo do Dono</span>
+                  <span class="text-xs text-zinc-400">Yurysamuel70@gmail.com</span>
+                </div>
+                <h2 class="font-tactical text-2xl sm:text-3xl font-bold text-white mt-0.5">Painel de Comando do Dono</h2>
+                <p class="text-xs sm:text-sm text-zinc-300">Suba PDFs de provas direto dos arquivos do celular, publique videoaulas, questões e avisos.</p>
               </div>
             </div>
             <div class="flex gap-2">
@@ -951,29 +988,127 @@
             </div>
           </div>
 
+          <!-- Resumo Rápido Administrativo -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+              <span class="text-[11px] font-bold uppercase text-zinc-400">Alunos Cadastrados</span>
+              <p id="admin-stat-users" class="font-tactical text-2xl sm:text-3xl font-bold text-tactical-gold mt-1">0</p>
+            </div>
+            <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+              <span class="text-[11px] font-bold uppercase text-zinc-400">Videoaulas Ativas</span>
+              <p id="admin-stat-lessons" class="font-tactical text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+            </div>
+            <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+              <span class="text-[11px] font-bold uppercase text-zinc-400">Provas &amp; PDFs</span>
+              <p id="admin-stat-exams" class="font-tactical text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+              <span class="text-[11px] font-bold uppercase text-zinc-400">Questões no Banco</span>
+              <p id="admin-stat-questions" class="font-tactical text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+            </div>
+          </div>
+
           <!-- Abas Internas do Painel do Dono -->
           <div class="flex flex-wrap gap-2 border-b border-obsidian-800 pb-3">
-            <button type="button" onclick="switchAdminTab('publish-lesson')" data-admintab="publish-lesson" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-tactical-gold text-obsidian-950">
-              1. Publicar Videoaula
+            <button type="button" onclick="switchAdminTab('upload-pdf')" data-admintab="upload-pdf" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-tactical-gold text-obsidian-950">
+              1. Subir Provas / PDFs
+            </button>
+            <button type="button" onclick="switchAdminTab('publish-lesson')" data-admintab="publish-lesson" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-zinc-300 hover:text-white">
+              2. Publicar Videoaula
             </button>
             <button type="button" onclick="switchAdminTab('batch-lessons')" data-admintab="batch-lessons" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-zinc-300 hover:text-white">
-              2. Cadastro em Lote
+              3. Cadastro em Lote
             </button>
             <button type="button" onclick="switchAdminTab('publish-question')" data-admintab="publish-question" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-zinc-300 hover:text-white">
-              3. Cadastrar Questão
+              4. Cadastrar Questão
             </button>
             <button type="button" onclick="switchAdminTab('announcement')" data-admintab="announcement" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-zinc-300 hover:text-white">
-              4. Mural de Avisos
+              5. Mural de Avisos
             </button>
             <button type="button" onclick="switchAdminTab('manage-content')" data-admintab="manage-content" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-zinc-300 hover:text-white">
-              5. Gerenciar Conteúdo
+              6. Gerenciar Conteúdo
+            </button>
+            <button type="button" onclick="switchAdminTab('registered-users')" data-admintab="registered-users" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-zinc-300 hover:text-white">
+              7. Alunos Cadastrados
             </button>
           </div>
 
-          <!-- ABA ADMIN 1: COLAR E PUBLICAR VIDEOAULA -->
-          <div id="admin-tab-publish-lesson" class="admin-panel bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6">
+          <!-- ABA ADMIN 1: SUBIR PROVAS / PDFS DO CELULAR OU ARQUIVO -->
+          <div id="admin-tab-upload-pdf" class="admin-panel bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 space-y-5">
+            <div>
+              <h3 class="text-lg font-bold text-white">Subir Prova ou Apostila em PDF</h3>
+              <p class="text-xs text-zinc-400 mt-1">Toque em <strong>Escolher Arquivo PDF</strong> para abrir os arquivos do seu celular/dispositivo, selecione o concurso e a matéria e publique.</p>
+            </div>
+
+            <form onsubmit="adminPublishExamPdf(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Arquivo PDF do Celular / Dispositivo</label>
+                <label class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl bg-obsidian-950 border-2 border-dashed border-tactical-gold/50 hover:border-tactical-gold cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <div class="p-2.5 rounded-xl bg-tactical-gold/15 text-tactical-gold">
+                      <i data-lucide="file-up" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                      <p id="adm-pdf-file-label" class="text-sm font-bold text-white">Toque aqui para selecionar um PDF nos arquivos</p>
+                      <p id="adm-pdf-file-meta" class="text-xs text-zinc-400">Suporta arquivos PDF (armazenado via IndexedDB sem limite apertado)</p>
+                    </div>
+                  </div>
+                  <span class="px-4 py-2 rounded-xl bg-tactical-gold text-obsidian-950 text-xs font-bold shrink-0">Escolher PDF</span>
+                  <input type="file" id="adm-pdf-file-input" accept="application/pdf,.pdf" onchange="handlePdfFileSelection(event)" class="hidden" />
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Concurso / Carreira</label>
+                <select id="adm-pdf-career" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                  <option value="ESA">ESA</option>
+                  <option value="CN">Colégio Naval (CN)</option>
+                  <option value="PC">Polícia Civil (PC)</option>
+                  <option value="PRF">PRF</option>
+                  <option value="EsPCEx">EsPCEx</option>
+                  <option value="EEAr">EEAr</option>
+                  <option value="AFA">AFA</option>
+                  <option value="PM">Polícia Militar (PM)</option>
+                  <option value="PF">Polícia Federal (PF)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Matéria</label>
+                <input type="text" id="adm-pdf-subject" required placeholder="Ex: Matemática, Direito Penal, Prova Completa..."
+                  class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Título da Prova / PDF</label>
+                <input type="text" id="adm-pdf-title" required placeholder="Ex: Prova ESA 2024 — Gabarito e Questões"
+                  class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Ano / Banca (Opcional)</label>
+                <input type="text" id="adm-pdf-tag" placeholder="Ex: 2024 • Cebraspe / ESA"
+                  class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Ou Link / Caminho Relativo do PDF (Opcional se já escolheu arquivo)</label>
+                <input type="text" id="adm-pdf-url" placeholder="Ex: esa.pdf, provas/esa-2024.pdf ou https://..."
+                  class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+
+              <div class="md:col-span-2 pt-2">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-tactical-gold hover:bg-tactical-amber text-obsidian-950 font-bold text-sm transition shadow-lg shadow-tactical-gold/20">
+                  Publicar Prova / PDF Agora
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ABA ADMIN 2: COLAR E PUBLICAR VIDEOAULA -->
+          <div id="admin-tab-publish-lesson" class="admin-panel hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white mb-1">Colar e Publicar Videoaula</h3>
-            <p class="text-xs text-zinc-400 mb-5">Cole o link do seu vídeo (YouTube Não Listado, Vimeo ou MP4) e o arquivo PDF da pasta do site.</p>
+            <p class="text-xs text-zinc-400 mb-5">Cole o link do seu vídeo (YouTube Não Listado, Vimeo ou MP4) e o arquivo PDF de apoio.</p>
 
             <form onsubmit="adminPublishLesson(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -1016,7 +1151,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Arquivo PDF da Pasta (Opcional)</label>
+                <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Arquivo PDF da Pasta / Link (Opcional)</label>
                 <input type="text" id="adm-lesson-pdf" placeholder="Ex: cv.pdf, esa.pdf, prf.pdf, Cn.pdf"
                   class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
               </div>
@@ -1029,7 +1164,7 @@
             </form>
           </div>
 
-          <!-- ABA ADMIN 2: CADASTRO EM LOTE -->
+          <!-- ABA ADMIN 3: CADASTRO EM LOTE -->
           <div id="admin-tab-batch-lessons" class="admin-panel hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 space-y-4">
             <div>
               <h3 class="text-lg font-bold text-white">Cadastro de Aulas em Lote</h3>
@@ -1064,7 +1199,7 @@
 
               <div>
                 <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1.5">Lista de Aulas (1 por linha)</label>
-                <textarea id="batch-lines" rows="6" required placeholder="Aula 01 - Artigo 5º Parte 1 | https://youtu.be/exemplo1 | cv.pdf&#10;Aula 02 - Artigo 5º Parte 2 | https://youtu.be/exemplo2 | prf.pdf"
+                <textarea id="batch-lines" rows="6" required placeholder="Aula 01 - Artigo 5º Parte 1 | https://youtu.be/exemplo1 | cv.pdf\nAula 02 - Artigo 5º Parte 2 | https://youtu.be/exemplo2 | prf.pdf"
                   class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-tactical-gold rounded-xl p-3.5 text-xs sm:text-sm text-white font-mono outline-none"></textarea>
               </div>
 
@@ -1074,7 +1209,7 @@
             </form>
           </div>
 
-          <!-- ABA ADMIN 3: CADASTRAR QUESTÃO -->
+          <!-- ABA ADMIN 4: CADASTRAR QUESTÃO -->
           <div id="admin-tab-publish-question" class="admin-panel hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white mb-1">Cadastrar Nova Questão</h3>
             <p class="text-xs text-zinc-400 mb-5">Crie questões de Múltipla Escolha ou Certo/Errado (Cebraspe) com comentário explicativo.</p>
@@ -1143,7 +1278,7 @@
             </form>
           </div>
 
-          <!-- ABA ADMIN 4: MURAL DE AVISOS -->
+          <!-- ABA ADMIN 5: MURAL DE AVISOS -->
           <div id="admin-tab-announcement" class="admin-panel hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 space-y-4">
             <h3 class="text-lg font-bold text-white">Atualizar Mural de Avisos do Topo</h3>
             <p class="text-xs text-zinc-400">Este aviso aparece imediatamente no topo da plataforma para todos os alunos conectados.</p>
@@ -1157,13 +1292,32 @@
             </form>
           </div>
 
-          <!-- ABA ADMIN 5: GERENCIAR CONTEÚDO -->
+          <!-- ABA ADMIN 6: GERENCIAR CONTEÚDO (AULAS E PROVAS/PDFS) -->
           <div id="admin-tab-manage-content" class="admin-panel hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 space-y-6">
-            <div>
-              <h3 class="text-lg font-bold text-white">Aulas Cadastradas na Plataforma</h3>
-              <p class="text-xs text-zinc-400">Remova aulas antigas ou revise os links publicados.</p>
+            <div class="space-y-3">
+              <div>
+                <h3 class="text-lg font-bold text-white">Provas &amp; PDFs Publicados</h3>
+                <p class="text-xs text-zinc-400">Visualize ou remova PDFs da plataforma.</p>
+              </div>
+              <div id="admin-exams-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
             </div>
-            <div id="admin-lessons-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+
+            <div class="space-y-3 pt-4 border-t border-obsidian-800">
+              <div>
+                <h3 class="text-lg font-bold text-white">Aulas Cadastradas na Plataforma</h3>
+                <p class="text-xs text-zinc-400">Remova aulas antigas ou revise os links publicados.</p>
+              </div>
+              <div id="admin-lessons-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- ABA ADMIN 7: ALUNOS CADASTRADOS -->
+          <div id="admin-tab-registered-users" class="admin-panel hidden bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-white">Alunos Cadastrados na Plataforma</h3>
+              <p class="text-xs text-zinc-400">Lista de usuários que criaram conta para estudar na Black Estudos.</p>
+            </div>
+            <div id="admin-users-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
               <!-- Lista via JS -->
             </div>
           </div>
@@ -1178,29 +1332,72 @@
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 1. DADOS INICIAIS E ESTADO DA PLATAFORMA (STORAGE LOCAL ESTRUTURADO)
+    // 1. DADOS INICIAIS, CREDENCIAIS DO DONO E INDEXEDDB PARA ARQUIVOS PDF
     // =========================================================================
     const STORAGE_KEYS = {
-      OWNER_CREDS: 'blackestudos_owner_creds_v2',
       USERS: 'blackestudos_users_v1',
       SESSION: 'blackestudos_session_v1',
-      CONTENT: 'blackestudos_content_v2',
+      CONTENT: 'blackestudos_content_v3',
       PROGRESS: 'blackestudos_progress_v1'
     };
 
-    // Credenciais exclusivas do Dono
-    const DEFAULT_OWNER = {
-      name: 'Comandante (Dono)',
+    const IDB_CONFIG = {
+      DB_NAME: 'BlackEstudosPdfDB',
+      VERSION: 1,
+      STORE_NAME: 'pdfs'
+    };
+
+    // Credenciais fixas e exclusivas do Dono
+    const OWNER_ACCOUNT = {
+      name: 'Yury Samuel (Dono)',
       email: 'Yurysamuel70@gmail.com',
       password: 'Black@09'
     };
 
-    // Conteúdo Inicial Rico (Forças Armadas + Carreiras Policiais)
+    // Conteúdo Inicial Rico (Forças Armadas + Carreiras Policiais + Provas em PDF)
     const INITIAL_CONTENT = {
       announcement: {
-        text: 'Bem-vindo à Black Estudos Concursos Militares! Novos módulos de ESA, Colégio Naval, Polícia Civil e PRF liberados.',
+        text: 'Bem-vindo à Black Estudos Concursos Militares! Novos módulos, provas em PDF e questões de ESA, CN, PC e PRF liberados.',
         date: 'Atualizado hoje'
       },
+      exams: [
+        {
+          id: 'pdf-esa-1',
+          career: 'ESA',
+          subject: 'Matemática & Português',
+          title: 'Prova ESA — Caderno de Questões e Gabarito',
+          tag: 'Forças Armadas • ESA',
+          pdfUrl: 'esa.pdf',
+          hasBlob: false
+        },
+        {
+          id: 'pdf-cn-1',
+          career: 'CN',
+          subject: 'Matemática & Ciências',
+          title: 'Prova Colégio Naval — Seleção Base',
+          tag: 'Forças Armadas • CN',
+          pdfUrl: 'Cn.pdf',
+          hasBlob: false
+        },
+        {
+          id: 'pdf-pc-1',
+          career: 'PC',
+          subject: 'Direito Penal & Constitucional',
+          title: 'Caderno de Provas Polícia Civil',
+          tag: 'Carreiras Policiais • PC',
+          pdfUrl: 'cv.pdf',
+          hasBlob: false
+        },
+        {
+          id: 'pdf-prf-1',
+          career: 'PRF',
+          subject: 'Legislação de Trânsito & Direito',
+          title: 'Simulado / Prova PRF — Padrão Nacional',
+          tag: 'Carreiras Policiais • PRF',
+          pdfUrl: 'prf.pdf',
+          hasBlob: false
+        }
+      ],
       lessons: [
         // ESA
         {
@@ -1434,31 +1631,83 @@
     let currentFcIndex = 0;
     let filteredFlashcards = [];
     let isLightsOff = false;
+    let pendingUploadPdfFile = null;
+    let activeViewerObjectUrl = null;
+
+    // =========================================================================
+    // 1B. INDEXEDDB WRAPPER PARA ARMAZENAR PDFS BINÁRIOS ENVIADOS DO CELULAR
+    // =========================================================================
+    function openPdfDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB indisponível neste navegador'));
+          return;
+        }
+        const request = indexedDB.open(IDB_CONFIG.DB_NAME, IDB_CONFIG.VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(IDB_CONFIG.STORE_NAME)) {
+            db.createObjectStore(IDB_CONFIG.STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function savePdfBlobToIDB(id, file) {
+      const db = await openPdfDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+        store.put({
+          id,
+          fileName: file.name,
+          mimeType: file.type || 'application/pdf',
+          blob: file
+        });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getPdfBlobFromIDB(id) {
+      try {
+        const db = await openPdfDatabase();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
+          const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+          const req = store.get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function deletePdfBlobFromIDB(id) {
+      try {
+        const db = await openPdfDatabase();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+          tx.objectStore(IDB_CONFIG.STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
 
     // =========================================================================
     // 2. FUNÇÕES AUXILIARES DE STORAGE, PDF E UI (TOASTS E MODAIS)
     // =========================================================================
-    function getOwnerCredentials() {
-      const saved = localStorage.getItem(STORAGE_KEYS.OWNER_CREDS);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.email && parsed.password) {
-            return parsed;
-          }
-        } catch {
-          // Fallback seguro para credenciais padrão caso storage esteja corrompido
-        }
-      }
-      localStorage.setItem(STORAGE_KEYS.OWNER_CREDS, JSON.stringify(DEFAULT_OWNER));
-      return { ...DEFAULT_OWNER };
-    }
-
     function resolvePdfUrl(rawPdf) {
       if (!rawPdf || typeof rawPdf !== 'string') return '';
       const trimmed = rawPdf.trim();
       if (!trimmed || trimmed === '#') return '';
-      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) {
+      if (/^(https?:\/\/|blob:|data:|\/|\.\/|\.\.\/)/i.test(trimmed)) {
         return trimmed;
       }
       return './' + encodeURI(trimmed);
@@ -1468,7 +1717,11 @@
       const saved = localStorage.getItem(STORAGE_KEYS.CONTENT);
       if (saved) {
         try {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed.exams)) {
+            parsed.exams = [...INITIAL_CONTENT.exams];
+          }
+          return parsed;
         } catch {
           // Fallback para conteúdo inicial
         }
@@ -1559,8 +1812,57 @@
       };
     }
 
+    async function openPdfDocument(title, pdfUrl, examId = null, hasBlob = false) {
+      let targetUrl = '';
+      let createdTempBlob = false;
+
+      if (hasBlob && examId) {
+        const record = await getPdfBlobFromIDB(examId);
+        if (record && record.blob) {
+          targetUrl = URL.createObjectURL(record.blob);
+          createdTempBlob = true;
+        }
+      }
+
+      if (!targetUrl && pdfUrl) {
+        targetUrl = resolvePdfUrl(pdfUrl);
+      }
+
+      if (!targetUrl) {
+        showToast('Nenhum arquivo PDF disponível para este item.', 'error');
+        return;
+      }
+
+      if (activeViewerObjectUrl) {
+        URL.revokeObjectURL(activeViewerObjectUrl);
+        activeViewerObjectUrl = null;
+      }
+      if (createdTempBlob) {
+        activeViewerObjectUrl = targetUrl;
+      }
+
+      const modal = document.getElementById('pdf-viewer-modal');
+      document.getElementById('pdf-viewer-title').textContent = title || 'Visualizador de PDF';
+      document.getElementById('pdf-viewer-external').href = targetUrl;
+      document.getElementById('pdf-viewer-frame').src = targetUrl;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePdfViewer() {
+      const modal = document.getElementById('pdf-viewer-modal');
+      document.getElementById('pdf-viewer-frame').src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (activeViewerObjectUrl) {
+        URL.revokeObjectURL(activeViewerObjectUrl);
+        activeViewerObjectUrl = null;
+      }
+    }
+
     // =========================================================================
-    // 3. AUTENTICAÇÃO (LOGIN, CADASTRO E CONTA MESTRA DO DONO)
+    // 3. AUTENTICAÇÃO (LOGIN, CADASTRO E ACESSO DIRETO DO DONO)
     // =========================================================================
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('login-form');
@@ -1586,37 +1888,6 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    function toggleOwnerSetupModal(show) {
-      const modal = document.getElementById('owner-setup-modal');
-      if (show) {
-        document.getElementById('setup-owner-email').value = '';
-        document.getElementById('setup-owner-password').value = '';
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function saveOwnerCredentials(e) {
-      e.preventDefault();
-      const email = document.getElementById('setup-owner-email').value.trim().toLowerCase();
-      const password = document.getElementById('setup-owner-password').value.trim();
-      if (!email || !password) {
-        showToast('Informe um e-mail e uma senha mestra válidos.', 'error');
-        return;
-      }
-      const ownerObj = {
-        name: 'Comandante (Dono)',
-        email,
-        password
-      };
-      localStorage.setItem(STORAGE_KEYS.OWNER_CREDS, JSON.stringify(ownerObj));
-      toggleOwnerSetupModal(false);
-      showToast('Credenciais mestras atualizadas com sucesso.', 'gold');
-    }
-
     function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
@@ -1624,21 +1895,28 @@
       const password = document.getElementById('reg-password').value.trim();
       const track = document.querySelector('input[name="reg-track"]:checked').value;
 
-      const owner = getOwnerCredentials();
-      if (email === owner.email.toLowerCase()) {
-        showToast('Este e-mail é reservado. Utilize o formulário de login.', 'error');
+      if (email === OWNER_ACCOUNT.email.toLowerCase()) {
+        showToast('Este e-mail pertence ao dono do site. Use a aba Entrar.', 'error');
         switchAuthTab('login');
         return;
       }
 
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-      if (users.some(u => u.email === email)) {
-        showToast('Este e-mail já está cadastrado. Faça login.', 'error');
+      if (users.some(u => (u.email || '').toLowerCase() === email)) {
+        showToast('Este Gmail já possui cadastro! Clique em Entrar e digite sua senha.', 'error');
         switchAuthTab('login');
+        document.getElementById('login-email').value = email;
         return;
       }
 
-      const newUser = { name, email, password, role: 'student', initialTrack: track };
+      const newUser = {
+        name,
+        email,
+        password,
+        role: 'student',
+        initialTrack: track,
+        createdAt: new Date().toLocaleDateString('pt-BR')
+      };
       users.push(newUser);
       localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
 
@@ -1646,8 +1924,9 @@
       prog.career = track === 'Carreiras Policiais' ? 'PC' : 'ESA';
       saveUserProgress(email, prog);
 
+      document.getElementById('register-form').reset();
       loginUser(newUser);
-      showToast(`Conta criada! Bem-vindo à tropa, ${name}!`, 'success');
+      showToast(`Conta criada com sucesso! Bem-vindo à tropa, ${name}!`, 'success');
     }
 
     function handleLogin(e) {
@@ -1655,23 +1934,26 @@
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value.trim();
 
-      const owner = getOwnerCredentials();
-      const ownerEmail = (owner.email || DEFAULT_OWNER.email).trim().toLowerCase();
-      const ownerPass = (owner.password || DEFAULT_OWNER.password).trim();
-
-      if (email === ownerEmail && password === ownerPass) {
-        loginUser({ name: owner.name || DEFAULT_OWNER.name, email: ownerEmail, role: 'owner' });
-        showToast('Acesso de administrador liberado.', 'gold');
+      if (email === OWNER_ACCOUNT.email.toLowerCase() && password === OWNER_ACCOUNT.password) {
+        loginUser({
+          name: OWNER_ACCOUNT.name,
+          email: OWNER_ACCOUNT.email,
+          role: 'owner'
+        });
+        showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
         return;
       }
 
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-      const found = users.find(u => (u.email || '').trim().toLowerCase() === email && (u.password || '').trim() === password);
+      const found = users.find(
+        u => (u.email || '').trim().toLowerCase() === email && (u.password || '').trim() === password
+      );
+
       if (found) {
         loginUser({ ...found, role: 'student' });
         showToast(`Bem-vindo de volta, ${found.name}!`, 'success');
       } else {
-        showToast('E-mail ou senha inválidos.', 'error');
+        showToast('Gmail ou senha incorretos. Verifique ou crie sua conta.', 'error');
       }
     }
 
@@ -1679,7 +1961,7 @@
       if (type === 'student') {
         const demoStudent = { name: 'Recruta Silva', email: 'aluno.demo@gmail.com', role: 'student' };
         loginUser(demoStudent);
-        showToast('Logado como Aluno!', 'success');
+        showToast('Logado como Aluno (Demonstração)!', 'success');
       }
     }
 
@@ -1697,31 +1979,35 @@
       const roleBadge = document.getElementById('user-role-badge');
       const ownerNav = document.getElementById('owner-nav-section');
 
-      if (user.role === 'owner') {
-        roleBadge.innerHTML = `<i data-lucide="crown" class="w-3 h-3"></i> Dono / Admin`;
-        roleBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-tactical-gold/20 text-tactical-gold border border-tactical-gold/40';
-        ownerNav.classList.remove('hidden');
-      } else {
-        roleBadge.innerHTML = `Candidato Ativo`;
-        roleBadge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
-        ownerNav.classList.add('hidden');
-      }
-
       const progress = getUserProgress(user.email);
       currentCareer = progress.career || 'ESA';
       document.getElementById('global-career-select').value = currentCareer;
 
       refreshAllViews();
-      navigateTo('dashboard');
+
+      if (user.role === 'owner') {
+        roleBadge.innerHTML = `<i data-lucide="crown" class="w-3 h-3"></i> Dono do Site`;
+        roleBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-tactical-gold/20 text-tactical-gold border border-tactical-gold/40';
+        ownerNav.classList.remove('hidden');
+        navigateTo('admin');
+      } else {
+        roleBadge.innerHTML = `Candidato Ativo`;
+        roleBadge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        ownerNav.classList.add('hidden');
+        navigateTo('dashboard');
+      }
+
       lucide.createIcons();
     }
 
     function handleLogout() {
       currentUser = null;
       localStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('login-form').reset();
       document.getElementById('app-screen').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
-      showToast('Você saiu da plataforma.', 'gold');
+      switchAuthTab('login');
+      showToast('Você saiu da conta.', 'gold');
     }
 
     // =========================================================================
@@ -1729,7 +2015,7 @@
     // =========================================================================
     function navigateTo(sectionId) {
       if (sectionId === 'admin' && (!currentUser || currentUser.role !== 'owner')) {
-        showToast('Acesso restrito ao administrador.', 'error');
+        showToast('Acesso restrito apenas ao dono do site.', 'error');
         return;
       }
 
@@ -1774,16 +2060,23 @@
       document.getElementById('announcement-text').textContent = content.announcement.text;
       document.getElementById('announcement-date').textContent = content.announcement.date;
 
+      const careerExamsCount = content.exams.filter(ex => ex.career === currentCareer).length;
+      document.getElementById('sidebar-exams-count').textContent = careerExamsCount;
+
       renderDashboard();
       populateSubjectFilters();
       renderLessonsList();
+      renderExamsList();
       renderQuestions();
       renderSchedule();
       filterFlashcards();
       renderLeiSeca();
       renderTaf();
       if (currentUser && currentUser.role === 'owner') {
+        renderAdminOverview();
         renderAdminLessonsList();
+        renderAdminExamsList();
+        renderAdminUsersList();
       }
     }
 
@@ -1890,6 +2183,19 @@
       lessonSelect.innerHTML = `<option value="ALL">Todas as Matérias (${currentCareer})</option>` +
         subjects.map(s => `<option value="${s}">${s}</option>`).join('');
 
+      const showAllCareers = document.getElementById('exam-all-careers-check').checked;
+      const relevantExams = showAllCareers
+        ? content.exams
+        : content.exams.filter(ex => ex.career === currentCareer);
+      const examSubjects = [...new Set(relevantExams.map(ex => ex.subject))];
+      const examSubjSelect = document.getElementById('exam-subject-filter');
+      const prevExamSubj = examSubjSelect.value;
+      examSubjSelect.innerHTML = `<option value="ALL">Todas as Matérias</option>` +
+        examSubjects.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (examSubjects.includes(prevExamSubj)) {
+        examSubjSelect.value = prevExamSubj;
+      }
+
       const qSubjects = [...new Set(content.questions.filter(q => q.career === currentCareer).map(q => q.subject))];
       const qSelect = document.getElementById('q-filter-subject');
       qSelect.innerHTML = `<option value="ALL">Todas as Matérias (${currentCareer})</option>` +
@@ -1972,26 +2278,18 @@
       document.getElementById('current-lesson-title').textContent = lesson.title;
       document.getElementById('video-container').innerHTML = convertVideoUrlToEmbed(lesson.videoUrl);
 
-      const pdfBtn = document.getElementById('current-lesson-pdf');
+      const pdfBtn = document.getElementById('current-lesson-pdf-btn');
       const pdfLabel = document.getElementById('current-lesson-pdf-label');
       const resolvedPdf = resolvePdfUrl(lesson.pdfUrl);
 
       if (resolvedPdf) {
-        pdfBtn.href = resolvedPdf;
-        pdfBtn.setAttribute('target', '_blank');
-        pdfBtn.setAttribute('rel', 'noopener noreferrer');
-        pdfBtn.onclick = null;
         pdfBtn.classList.remove('opacity-50');
         pdfLabel.textContent = `Abrir PDF (${lesson.pdfUrl.trim()})`;
+        pdfBtn.onclick = () => openPdfDocument(`${lesson.title} — Material PDF`, lesson.pdfUrl);
       } else {
-        pdfBtn.removeAttribute('href');
-        pdfBtn.removeAttribute('target');
         pdfBtn.classList.add('opacity-50');
         pdfLabel.textContent = 'Sem PDF vinculado nesta aula';
-        pdfBtn.onclick = (ev) => {
-          ev.preventDefault();
-          showToast('Nenhum arquivo PDF vinculado a esta aula.', 'gold');
-        };
+        pdfBtn.onclick = () => showToast('Nenhum arquivo PDF vinculado a esta aula.', 'gold');
       }
 
       const isDone = prog.completedLessons.includes(lessonId);
@@ -2052,6 +2350,76 @@
         overlay.classList.add('hidden');
         btn.classList.remove('border-tactical-gold', 'text-tactical-gold');
       }
+    }
+
+    // =========================================================================
+    // 6B. SEÇÃO PROVAS & PDFS (FILTRAGEM E ABERTURA DE PDFS)
+    // =========================================================================
+    function renderExamsList() {
+      const content = getContent();
+      const showAllCareers = document.getElementById('exam-all-careers-check').checked;
+      const subjFilter = document.getElementById('exam-subject-filter').value;
+      const searchQuery = (document.getElementById('exam-search-input').value || '').trim().toLowerCase();
+
+      let exams = content.exams || [];
+      if (!showAllCareers) {
+        exams = exams.filter(ex => ex.career === currentCareer);
+      }
+      if (subjFilter !== 'ALL') {
+        exams = exams.filter(ex => ex.subject === subjFilter);
+      }
+      if (searchQuery) {
+        exams = exams.filter(ex =>
+          (ex.title || '').toLowerCase().includes(searchQuery) ||
+          (ex.subject || '').toLowerCase().includes(searchQuery) ||
+          (ex.career || '').toLowerCase().includes(searchQuery) ||
+          (ex.tag || '').toLowerCase().includes(searchQuery)
+        );
+      }
+
+      const grid = document.getElementById('exams-grid');
+      if (exams.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 lg:col-span-3 bg-obsidian-900 border border-obsidian-800 rounded-2xl p-10 text-center space-y-2">
+            <i data-lucide="file-search" class="w-8 h-8 text-tactical-gold mx-auto"></i>
+            <p class="text-sm font-bold text-white">Nenhuma prova ou PDF encontrado.</p>
+            <p class="text-xs text-zinc-400">Marque "Mostrar todos os concursos" ou publique um novo PDF no Painel do Dono.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = exams.map(ex => {
+        const badgeText = ex.hasBlob ? 'PDF Enviado' : (ex.pdfUrl || 'PDF');
+        return `
+          <div class="bg-obsidian-900 border border-obsidian-800 hover:border-tactical-gold/50 rounded-2xl p-5 flex flex-col justify-between space-y-4 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-tactical-gold/15 text-tactical-gold text-xs font-bold">${ex.career}</span>
+                <span class="text-[11px] text-zinc-400 font-medium">${ex.subject}</span>
+              </div>
+              <h3 class="text-base font-bold text-white leading-snug">${ex.title}</h3>
+              <p class="text-xs text-zinc-400">${ex.tag || 'Material em PDF'} • <span class="text-zinc-300 font-mono">${badgeText}</span></p>
+            </div>
+
+            <button type="button" onclick="openExamItem('${ex.id}')"
+              class="w-full py-2.5 px-4 rounded-xl bg-tactical-gold hover:bg-tactical-amber text-obsidian-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>Abrir PDF</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openExamItem(examId) {
+      const content = getContent();
+      const exam = (content.exams || []).find(item => item.id === examId);
+      if (!exam) return;
+      openPdfDocument(exam.title, exam.pdfUrl, exam.id, Boolean(exam.hasBlob));
     }
 
     // =========================================================================
@@ -2465,8 +2833,17 @@
     }
 
     // =========================================================================
-    // 12. PAINEL DE COMANDO DO DONO (EXCLUSIVO PARA O ADMINISTRADOR)
+    // 12. PAINEL DE COMANDO DO DONO (EXCLUSIVO PARA YURYSAMUEL70@GMAIL.COM)
     // =========================================================================
+    function renderAdminOverview() {
+      const content = getContent();
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      document.getElementById('admin-stat-users').textContent = users.length;
+      document.getElementById('admin-stat-lessons').textContent = content.lessons.length;
+      document.getElementById('admin-stat-exams').textContent = (content.exams || []).length;
+      document.getElementById('admin-stat-questions').textContent = content.questions.length;
+    }
+
     function switchAdminTab(tabName) {
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
@@ -2479,10 +2856,86 @@
         }
       });
 
-      if (tabName === 'manage-content') renderAdminLessonsList();
+      if (tabName === 'manage-content') {
+        renderAdminLessonsList();
+        renderAdminExamsList();
+      }
+      if (tabName === 'registered-users') renderAdminUsersList();
       if (tabName === 'announcement') {
         document.getElementById('adm-announcement-input').value = getContent().announcement.text;
       }
+    }
+
+    function handlePdfFileSelection(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        pendingUploadPdfFile = null;
+        document.getElementById('adm-pdf-file-label').textContent = 'Toque aqui para selecionar um PDF nos arquivos';
+        document.getElementById('adm-pdf-file-meta').textContent = 'Suporta arquivos PDF (armazenado via IndexedDB sem limite apertado)';
+        return;
+      }
+      pendingUploadPdfFile = file;
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      document.getElementById('adm-pdf-file-label').textContent = file.name;
+      document.getElementById('adm-pdf-file-meta').textContent = `Selecionado • ${sizeMb} MB`;
+
+      const titleInput = document.getElementById('adm-pdf-title');
+      if (!titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.pdf$/i, '');
+      }
+      showToast(`PDF "${file.name}" selecionado!`, 'gold');
+    }
+
+    async function adminPublishExamPdf(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'owner') return;
+
+      const career = document.getElementById('adm-pdf-career').value;
+      const subject = document.getElementById('adm-pdf-subject').value.trim();
+      const title = document.getElementById('adm-pdf-title').value.trim();
+      const tag = document.getElementById('adm-pdf-tag').value.trim();
+      const manualUrl = document.getElementById('adm-pdf-url').value.trim();
+
+      if (!pendingUploadPdfFile && !manualUrl) {
+        showToast('Selecione um PDF dos arquivos ou informe um link/caminho de PDF.', 'error');
+        return;
+      }
+
+      const examId = 'pdf-' + Date.now();
+      let savedBlob = false;
+
+      if (pendingUploadPdfFile) {
+        try {
+          await savePdfBlobToIDB(examId, pendingUploadPdfFile);
+          savedBlob = true;
+        } catch {
+          showToast('Não foi possível salvar o arquivo no IndexedDB deste navegador.', 'error');
+          return;
+        }
+      }
+
+      const content = getContent();
+      if (!Array.isArray(content.exams)) content.exams = [];
+
+      content.exams.unshift({
+        id: examId,
+        career,
+        subject,
+        title,
+        tag: tag || `${career} • ${subject}`,
+        pdfUrl: manualUrl || (pendingUploadPdfFile ? pendingUploadPdfFile.name : ''),
+        hasBlob: savedBlob
+      });
+
+      saveContent(content);
+      pendingUploadPdfFile = null;
+      document.getElementById('adm-pdf-file-input').value = '';
+      document.getElementById('adm-pdf-file-label').textContent = 'Toque aqui para selecionar um PDF nos arquivos';
+      document.getElementById('adm-pdf-file-meta').textContent = 'Suporta arquivos PDF (armazenado via IndexedDB sem limite apertado)';
+      e.target.reset();
+
+      refreshAllViews();
+      showToast(`Prova/PDF "${title}" publicada em ${career}!`, 'gold');
     }
 
     function adminPublishLesson(e) {
@@ -2515,8 +2968,7 @@
       const career = document.getElementById('batch-career').value;
       const subject = document.getElementById('batch-subject').value.trim();
       const module = document.getElementById('batch-module').value.trim();
-      const lines = document.getElementById('batch-lines').value.trim().split('
-');
+      const lines = document.getElementById('batch-lines').value.trim().split('\n');
 
       const content = getContent();
       let addedCount = 0;
@@ -2611,6 +3063,46 @@
       showToast('Mural de Avisos atualizado para todos os alunos!', 'gold');
     }
 
+    function renderAdminExamsList() {
+      const content = getContent();
+      const container = document.getElementById('admin-exams-list');
+      const exams = content.exams || [];
+
+      if (exams.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500">Nenhuma prova ou PDF cadastrado.</p>`;
+        return;
+      }
+
+      container.innerHTML = exams.map(ex => `
+        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase text-tactical-gold">${ex.career} • ${ex.subject} ${ex.hasBlob ? '• IndexedDB' : ''}</span>
+            <p class="text-xs sm:text-sm font-semibold text-white truncate">${ex.title}</p>
+            ${ex.pdfUrl ? `<span class="text-[11px] text-zinc-400">Arquivo/Link: ${ex.pdfUrl}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openExamItem('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-tactical-gold text-xs font-semibold transition">
+              Abrir
+            </button>
+            <button type="button" onclick="adminDeleteExam('${ex.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition">
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adminDeleteExam(examId) {
+      showConfirmModal('Excluir Prova / PDF', 'Tem certeza que deseja remover este PDF da plataforma?', async () => {
+        const content = getContent();
+        content.exams = (content.exams || []).filter(ex => ex.id !== examId);
+        saveContent(content);
+        await deletePdfBlobFromIDB(examId);
+        refreshAllViews();
+        showToast('Prova/PDF removida com sucesso.', 'gold');
+      });
+    }
+
     function renderAdminLessonsList() {
       const content = getContent();
       const container = document.getElementById('admin-lessons-list');
@@ -2626,6 +3118,40 @@
           </button>
         </div>
       `).join('');
+    }
+
+    function renderAdminUsersList() {
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      const container = document.getElementById('admin-users-list');
+      if (users.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 p-4 text-center bg-obsidian-950 rounded-xl border border-obsidian-800">Nenhum aluno cadastrado ainda.</p>`;
+        return;
+      }
+
+      container.innerHTML = users.map(u => `
+        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <p class="text-xs sm:text-sm font-bold text-white truncate">${u.name}</p>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-tactical-gold/15 text-tactical-gold">${u.initialTrack || 'Forças Armadas'}</span>
+            </div>
+            <p class="text-xs text-zinc-400 truncate">${u.email} ${u.createdAt ? `• Cadastro em ${u.createdAt}` : ''}</p>
+          </div>
+          <button type="button" onclick="adminDeleteUser('${u.email}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold shrink-0 transition">
+            Remover
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function adminDeleteUser(userEmail) {
+      showConfirmModal('Remover Aluno', `Deseja remover a conta de ${userEmail}?`, () => {
+        let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+        users = users.filter(u => u.email !== userEmail);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        refreshAllViews();
+        showToast('Conta do aluno removida.', 'gold');
+      });
     }
 
     function adminDeleteLesson(lessonId) {
@@ -2658,6 +3184,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed.lessons && parsed.questions) {
+            if (!Array.isArray(parsed.exams)) parsed.exams = [];
             saveContent(parsed);
             refreshAllViews();
             showToast('Backup restaurado com sucesso!', 'gold');
@@ -2675,7 +3202,6 @@
     // 13. INICIALIZAÇÃO AO CARREGAR A PÁGINA
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      getOwnerCredentials();
       getContent();
 
       const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
