@@ -2419,6 +2419,9 @@
       const content = getContent();
       const exam = (content.exams || []).find(item => item.id === examId);
       if (!exam) return;
+      if(/iphone|ipad|ipod/i.test(navigator.userAgent)  && exam.pdfUrl) {
+        return window.open(exam.pdfUrl, '_blank' ) ;
+        {
       openPdfDocument(exam.title, exam.pdfUrl, exam.id, Boolean(exam.hasBlob));
     }
 
