@@ -1330,6 +1330,22 @@
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT COMPLETO DA PLATAFORMA BLACK ESTUDOS CONCURSOS MILITARES   -->
   <!-- ===================================================================== -->
+  <!-- Conexão com Firebase (App + Firestore) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1firebase-firestore-compat.js"></script
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDYNrcpQxstCuyiahuHLKlWLZ23h5dH3uc",
+    authDomain: "blackestudos-90f56firebaseapp.com",
+    projectId: "blackestudos-90f56",
+    storageBucket: "blackestudos-90f56.firebasestorage.app",
+    messagingSenderId: "1073710245778",
+    appId: "1:1073710245778:web:b142d710046df72c19c34b",
+    measurementId: "G-47L57VF4SD"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
   <script>
     // =========================================================================
     // 1. DADOS INICIAIS, CREDENCIAIS DO DONO E INDEXEDDB PARA ARQUIVOS PDF
