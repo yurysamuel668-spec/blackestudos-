@@ -3733,5 +3733,73 @@ function carregarComunidade() {
   }, 1500);
 })();
   </script>
+  <!-- DECORAÇÃO DE NATAL -->
+<script>
+(function() {
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .floco-natal {
+      position: fixed;
+      top: -10px;
+      color: #ffffff;
+      user-select: none;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.45;
+      animation: cairNeve linear infinite;
+    }
+    @keyframes cairNeve {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(105vh) rotate(360deg); }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const simbolos = ['❄', '❅', '•'];
+  for (let i = 0; i < 28; i++) {
+    const floco = document.createElement('div');
+    floco.className = 'floco-natal';
+    floco.innerText = simbolos[Math.floor(Math.random() * simbolos.length)];
+    floco.style.left = Math.random() * 100 + 'vw';
+    floco.style.fontSize = (Math.random() * 10 + 8) + 'px';
+    floco.style.animationDuration = (Math.random() * 6 + 6) + 's';
+    floco.style.animationDelay = (Math.random() * 5) + 's';
+    document.body.appendChild(floco);
+  }
+})();
+</script>
+  <!-- GORRINHO E FAIXA DE NATAL -->
+<script>
+(function() {
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .faixa-natal {
+      background: linear-gradient(90deg, #7f1d1d, #991b1b, #7f1d1d);
+      color: #fef08a;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.3);
+      position: relative;
+      z-index: 9998;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const faixa = document.createElement('div');
+  faixa.className = 'faixa-natal';
+  faixa.innerHTML = '🎄 Operação Natal: Foco total na aprovação, Tropa! 🎅';
+  document.body.prepend(faixa);
+
+  document.querySelectorAll('h1, h2').forEach(el => {
+    if (el.innerText.includes('Black Estudos') && !el.innerHTML.includes('🎅')) {
+      el.innerHTML = '🎅 ' + el.innerHTML;
+    }
+  });
+})();
+</script>
 </body>
 </html>
