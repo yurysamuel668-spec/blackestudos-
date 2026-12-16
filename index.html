@@ -459,6 +459,14 @@
             <i data-lucide="dumbbell" class="w-4 h-4"></i>
             <span>Controle de TAF</span>
           </button>
+          <button type="button" onclick="navigateTo('ranking')" data-nav="ranking" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-obsidian-800/70 transition">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>Ranking de Estrelas</span>
+        </button>
+        <button type="button" onclick="navigateTo('comunidade')" data-nav="comunidade" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-obsidian-800/70 transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Comunidade</span>
+        </button>
         </nav>
       </div>
 
@@ -982,7 +990,35 @@
             <!-- Renderizado via JS -->
           </div>
         </section>
+          <!-- === RANKING DE ESTRELAS === -->
+      <section id="section-ranking" class="app-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-tactical-gold/20 via-obsidian-900 to-obsidian-900 border border-tactical-gold/30 rounded-2xl p-6">
+          <h2 class="font-tactical text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+            ⭐ Ranking de Estrelas
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Os alunos mais dedicados da plataforma.</p>
+        </div>
+        <div id="ranking-list" class="space-y-3"></div>
+      </section>
 
+      <!-- === COMUNIDADE === -->
+      <section id="section-comunidade" class="app-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-tactical-gold/20 via-obsidian-900 to-obsidian-900 border border-tactical-gold/30 rounded-2xl p-6">
+          <h2 class="font-tactical text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+            💬 Comunidade Black Estudos
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Tire dúvidas e compartilhe sua evolução com outros alunos.</p>
+        </div>
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4 space-y-3">
+          <textarea id="comunidade-input" rows="3" placeholder="Escreva uma mensagem para a comunidade..." class="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl p-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-tactical-gold"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="enviarPostComunidade()" class="px-5 py-2.5 bg-tactical-gold text-obsidian-950 font-bold text-sm rounded-xl hover:opacity-90 transition">
+              Publicar Mensagem
+            </button>
+          </div>
+        </div>
+        <div id="comunidade-feed" class="space-y-3"></div>
+      </section>
         <!-- =============================================================== -->
         <!-- SEÇÃO 8: PAINEL DE COMANDO DO DONO (EXCLUSIVO ADMINISTRADOR)    -->
         <!-- =============================================================== -->
