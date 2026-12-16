@@ -1983,8 +1983,9 @@
 
     function loginUser(user) {
       currentUser = user;
+      if(user.email && user.email.trim().toLowerCase()===OWNER_ACCOUNT.email.toLowerCase()) {
+       user.role= 'owner';}
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
-
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
 
