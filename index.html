@@ -2066,7 +2066,8 @@
       document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`section-${sectionId}`);
       if (target) target.classList.remove('hidden');
-t
+      if (sectionId === 'ranking') carregarRanking();
+  if (sectionId === 'comunidade') carregarComunidade();
       document.querySelectorAll('.nav-item').forEach(btn => {
         if (btn.dataset.nav === sectionId) {
           btn.classList.add('bg-obsidian-800', 'text-tactical-gold', 'font-bold');
@@ -3264,6 +3265,85 @@ loginUser(parsed);
       }
       lucide.createIcons();
     });
+    // === RANKING DE ESTRELAS E COMUNIDADE ===
+function adicionarEstrelas(qtd) {
+  if (!currentUser || !currentUser.email) return;
+  const idDoc = currentUser.email.replace(/[^a-zA-Z0-9]/g, '_');
+  db.collection('usuarios').doc(idDoc).set({
+    nome: currentUser.name || currentUser.email.split('@')[0],
+    estrelas: firebase.firestore.FieldValue.increment(qtd)
+  }, { merge: true });
+}
+
+function carregarRanking() {
+  const lista = document.getElementById('ranking-list');
+  if (!lista) return;
+  lista.innerHTML = '<p class="text-zinc-400 text-sm text-center">Carregando ranking...</p>';
+
+  db.collection('usuarios').orderBy('estrelas', 'desc').limit(20).get()
+    .then(snapshot => {
+      lista.innerHTML = '';
+      if (snapshot.empty) {
+        lista.innerHTML = '<p class="text-zinc-400 text-sm text-center">Nenhum aluno pontuou ainda. Seja o primeiro!</p>';
+        return;
+      }
+      let pos = 1;
+      snapshot.forEach(doc => {
+        const dados = doc.data();
+        const medalha = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : `${pos}º`;
+        lista.innerHTML += `
+          <div class="flex items-center justify-between p-4 bg-obsidian-900 rounded-xl border border-obsidian-800">
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-lg text-tactical-gold">${medalha}</span>
+              <span class="font-semibold text-white">${dados.nome || 'Aluno'}</span>
+            </div>
+            <span class="font-bold text-tactical-gold">⭐ ${dados.estrelas || 0}</span>
+          </div>`;
+        pos++;
+      });
+    });
+}
+
+function enviarPostComunidade() {
+  const input = document.getElementById('comunidade-input');
+  const texto = input ? input.value.trim() : '';
+
+  if (!texto) return showToast('Digite uma mensagem antes de enviar!', 'error');
+  if (!currentUser) return showToast('Faça login para postar na comunidade.', 'error');
+
+  db.collection('comunidade').add({
+    autor: currentUser.name || currentUser.email.split('@')[0],
+    mensagem: texto,
+    data: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    input.value = '';
+    showToast('Mensagem publicada!', 'success');
+    carregarComunidade();
+  });
+}
+
+function carregarComunidade() {
+  const feed = document.getElementById('comunidade-feed');
+  if (!feed) return;
+  feed.innerHTML = '<p class="text-zinc-400 text-sm text-center">Carregando mensagens...</p>';
+
+  db.collection('comunidade').orderBy('data', 'desc').limit(30).get()
+    .then(snapshot => {
+      feed.innerHTML = '';
+      if (snapshot.empty) {
+        feed.innerHTML = '<p class="text-zinc-400 text-sm text-center">Nenhuma mensagem ainda. Puxe o primeiro assunto!</p>';
+        return;
+      }
+      snapshot.forEach(doc => {
+        const post = doc.data();
+        feed.innerHTML += `
+          <div class="p-4 bg-obsidian-900 rounded-xl border border-obsidian-800 space-y-1">
+            <p class="text-xs font-bold text-tactical-gold">${post.autor || 'Aluno'}</p>
+            <p class="text-sm text-zinc-200">${post.mensagem}</p>
+          </div>`;
+      });
+    });
+    }
   </script>
 </body>
 </html>
