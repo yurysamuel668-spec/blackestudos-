@@ -1332,11 +1332,11 @@
   <!-- ===================================================================== -->
   <!-- Conexão com Firebase (App + Firestore) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1firebase-firestore-compat.js"></script
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyDYNrcpQxstCuyiahuHLKlWLZ23h5dH3uc",
-    authDomain: "blackestudos-90f56firebaseapp.com",
+    authDomain: "blackestudos-90f56.firebaseapp.com",
     projectId: "blackestudos-90f56",
     storageBucket: "blackestudos-90f56.firebasestorage.app",
     messagingSenderId: "1073710245778",
@@ -1935,7 +1935,7 @@
       };
       users.push(newUser);
       localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-
+      db.collection('usuários').doc(email).set(newUser);
       const prog = getUserProgress(email);
       prog.career = track === 'Carreiras Policiais' ? 'PC' : 'ESA';
       saveUserProgress(email, prog);
@@ -2854,6 +2854,7 @@
     function renderAdminOverview() {
       const content = getContent();
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      db.colletion(usuarios').get().then(snap=>{ document.getElementById('admin-stat-users').textContent = snap.size;});
       document.getElementById('admin-stat-users').textContent = users.length;
       document.getElementById('admin-stat-lessons').textContent = content.lessons.length;
       document.getElementById('admin-stat-exams').textContent = (content.exams || []).length;
