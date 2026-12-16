@@ -2397,6 +2397,11 @@
       if (idx === -1) {
         prog.completedLessons.push(currentLessonId);
         showToast('Aula marcada como concluída! +10 XP', 'success');
+        if (!prog.rewardedLessons) prog.rewardedLessons = [];
+                if (!prog.rewardedLessons.includes(currentLessonId)) {
+                    prog.rewardedLessons.push(currentLessonId);
+                    adicionarEstrelas(10);
+    }
       } else {
         prog.completedLessons.splice(idx, 1);
         showToast('Marcação de conclusão removida.', 'gold');
@@ -2633,7 +2638,7 @@
 
       const prog = getUserProgress(currentUser.email);
       const isCorrect = selectedIndex === question.answer;
-
+      const jaAcertou = prog.answeredQuestions[questionId]?.correct === true;
       prog.answeredQuestions[questionId] = { selected: selectedIndex, correct: isCorrect };
 
       if (!isCorrect) {
@@ -2642,6 +2647,9 @@
         }
         showToast('Questão salva no seu Caderno de Erros para revisão!', 'error');
       } else {
+        if (!jaAcertou) {
+                adicionarEstrelas(10);
+        }
         const errIdx = prog.errorNotebook.indexOf(questionId);
         if (errIdx !== -1) {
           prog.errorNotebook.splice(errIdx, 1);
@@ -3202,39 +3210,58 @@
       `).join('');
     }
 
-    function renderAdminUsersList() {
-      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-      const container = document.getElementById('admin-users-list');
-      if (users.length === 0) {
-        container.innerHTML = `<p class="text-xs text-zinc-500 p-4 text-center bg-obsidian-950 rounded-xl border border-obsidian-800">Nenhum aluno cadastrado ainda.</p>`;
-        return;
-      }
+     async function renderAdminUsersList() {
+            const container = document.getElementById('admin-users-list');
+            if (!container) return;
+            container.innerHTML = '<p class="text-xs text-zinc-400 p-4 text-center">Carregando alunos do servidor...</p>';
 
-      container.innerHTML = users.map(u => `
-        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <p class="text-xs sm:text-sm font-bold text-white truncate">${u.name}</p>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-tactical-gold/15 text-tactical-gold">${u.initialTrack || 'Forças Armadas'}</span>
-            </div>
-            <p class="text-xs text-zinc-400 truncate">${u.email} ${u.createdAt ? `• Cadastro em ${u.createdAt}` : ''}</p>
-          </div>
-          <button type="button" onclick="adminDeleteUser('${u.email}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold shrink-0 transition">
-            Remover
-          </button>
-        </div>
-      `).join('');
-    }
+            try {
+                const snapshot = await db.collection('usuarios').get();
+                const users = [];
+                snapshot.forEach(doc => users.push(doc.data()));
 
-    function adminDeleteUser(userEmail) {
-      showConfirmModal('Remover Aluno', `Deseja remover a conta de ${userEmail}?`, () => {
-        let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-        users = users.filter(u => u.email !== userEmail);
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-        refreshAllViews();
-        showToast('Conta do aluno removida.', 'gold');
-      });
+                if (users.length === 0) {
+                    container.innerHTML = '<p class="text-xs text-zinc-500 p-4 text-center bg-obsidian-950 rounded-xl border border-obsidian-800">Nenhum aluno cadastrado ainda.</p>';
+                    return;
+                }
+
+                container.innerHTML = users.map(u => `
+                    <div class="p-3.5 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-xs sm:text-sm font-bold text-white truncate">${u.name || 'Sem nome'}</p>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-tactical-gold/15 text-tactical-gold">${u.initialTrack || 'Forças Armadas'}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-400">⭐ ${u.estrelas || 0}</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 truncate">${u.email} ${u.createdAt ? `• Cadastro em ${u.createdAt}` : ''}</p>
+                        </div>
+                        <button type="button" onclick="adminDeleteUser('${u.email}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold shrink-0 transition">
+                            Remover
+                        </button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Erro ao carregar alunos:', error);
+                container.innerHTML = '<p class="text-xs text-red-400 p-4 text-center bg-obsidian-950 rounded-xl border border-obsidian-800">Erro ao buscar alunos no Firebase.</p>';
+            }
+        }
+
+        function adminDeleteUser(userEmail) {
+            showConfirmModal('Remover Aluno', `Deseja remover a conta de ${userEmail}?`, async () => {
+                try {
+                    await db.collection('usuarios').doc(userEmail).delete();
+                    let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+                    users = users.filter(u => u.email !== userEmail);
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                    refreshAllViews();
+                    showToast('Conta do aluno removida.', 'gold');
+                } catch (error) {
+                    console.error('Erro ao remover aluno:', error);
+                    showToast('Erro ao remover aluno do servidor.', 'red');
+                }
+            });
     }
+    
 
     function adminDeleteLesson(lessonId) {
       showConfirmModal('Excluir Videoaula', 'Tem certeza que deseja remover esta aula da plataforma?', () => {
