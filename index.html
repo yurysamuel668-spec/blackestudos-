@@ -3225,7 +3225,12 @@ t
       const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
       if (savedSession) {
         try {
-          loginUser(JSON.parse(savedSession));
+      const parsed = JSON.parse(savedSession);
+if (parsed.email && parsed.email.trim().toLowerCase() === OWNER_ACCOUNT.email.toLowerCase()) {
+    parsed.role = 'owner';
+}
+loginUser(parsed);
+    }    
         } catch {
           localStorage.removeItem(STORAGE_KEYS.SESSION);
         }
