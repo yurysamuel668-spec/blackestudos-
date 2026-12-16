@@ -1995,6 +1995,7 @@
 
       const roleBadge = document.getElementById('user-role-badge');
       const ownerNav = document.getElementById('owner-nav-section');
+      if (user.role=== 'owner' && ownerNav) ownerNav.classList.remove('hidden');
 
       const progress = getUserProgress(user.email);
       currentCareer = progress.career || 'ESA';
