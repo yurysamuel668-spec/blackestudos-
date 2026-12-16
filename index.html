@@ -1935,7 +1935,7 @@
       };
       users.push(newUser);
       localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-      db.collection('usuários').doc(email).set(newUser);
+      db.collection('usuarios').doc(email).set(newUser);
       const prog = getUserProgress(email);
       prog.career = track === 'Carreiras Policiais' ? 'PC' : 'ESA';
       saveUserProgress(email, prog);
@@ -2038,7 +2038,7 @@
       document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`section-${sectionId}`);
       if (target) target.classList.remove('hidden');
-
+t
       document.querySelectorAll('.nav-item').forEach(btn => {
         if (btn.dataset.nav === sectionId) {
           btn.classList.add('bg-obsidian-800', 'text-tactical-gold', 'font-bold');
@@ -2854,7 +2854,7 @@
     function renderAdminOverview() {
       const content = getContent();
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-      db.colletion(usuarios').get().then(snap=>{ document.getElementById('admin-stat-users').textContent = snap.size;});
+      db.collection('usuarios').get().then(snap=>{ document.getElementById('admin-stat-users').textContent = snap.size;});
       document.getElementById('admin-stat-users').textContent = users.length;
       document.getElementById('admin-stat-lessons').textContent = content.lessons.length;
       document.getElementById('admin-stat-exams').textContent = (content.exams || []).length;
