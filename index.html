@@ -12,7 +12,33 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
+   <!-- Firebase SDK -->
+  <script>
+    (function() {
+      const host = "www.gstatic." + "com/firebasejs/10.12.2/";
+      const s1 = document.createElement('script');
+      s1.src = "https://" + host + "firebase-app-compat.js";
+      s1.onload = function() {
+        const s2 = document.createElement('script');
+        s2.src = "https://" + host + "firebase-firestore-compat.js";
+        s2.onload = function() {
+          const firebaseConfig = {
+            apiKey: "AIzaSyDYNIcpQkstCuyisHuhLKLWLZ23h5dH3uc",
+            authDomain: "blackestudos-90f56." + "firebaseapp.com",
+            projectId: "blackestudos-90f56",
+            storageBucket: "blackestudos-90f56.firebasestorage.app",
+            messagingSenderId: "1073710245778",
+            appId: "1:1073710245778:web:b142d710046df72c19c34b",
+            measurementId: "G-47L5VF4SD"
+          };
+          firebase.initializeApp(firebaseConfig);
+          window.db = firebase.firestore();
+        };
+        document.head.appendChild(s2);
+      };
+      document.head.appendChild(s1);
+    })();
+  </script>
   <script>
     tailwind.config = {
       darkMode: 'class',
