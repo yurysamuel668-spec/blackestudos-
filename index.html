@@ -1799,8 +1799,28 @@
           if (!Array.isArray(parsed.exams)) {
             parsed.exams = [...INITIAL_CONTENT.exams];
           }
-          return parsed;
-        } catch {
+          if (Array.isArray(parsed.lessons)) {
+        const defaultLessonsMap = new Map(INITIAL_CONTENT.lessons.map(l => [l.id, l]));
+        parsed.lessons = parsed.lessons.map(l => {
+          const def = defaultLessonsMap.get(l.id);
+          return def ? { ...l, videoUrl: def.videoUrl } : l;
+        });
+        INITIAL_CONTENT.lessons.forEach(def => {
+          if (!parsed.lessons.some(l => l.id === def.id)) {
+            parsed.lessons.push({ ...def });
+          }
+        });
+      }
+      if (Array.isArray(parsed.questions)) {
+        INITIAL_CONTENT.questions.forEach(def => {
+          if (!parsed.questions.some(q => q.id === def.id)) {
+            parsed.questions.push({ ...def });
+          }
+        });
+      }
+      saveContent(parsed);
+      return parsed;
+                    } catch {
           // Fallback para conteúdo inicial
         }
       }
