@@ -10124,7 +10124,7 @@
         showToast(`Conta criada com sucesso! Bem-vindo à tropa, ${name}!`, 'success');
       } catch (err) {
         console.error('Erro EmailJS:', err);
-        showToast('Erro ao enviar código para este e-mail. Verifique se o endereço está correto.', 'error');
+        alert('ERRO REAL: ' + (err?.text || err?.message || JSON.stringify(err)));
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
