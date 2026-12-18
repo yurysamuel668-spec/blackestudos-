@@ -13,6 +13,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- EmailJS SDK -->
+  <script>
+    (function() {
+      const s = document.createElement('script');
+      s.src = "https://cdn.jsdelivr." + "net/npm/@emailjs/browser@4/dist/email.min.js";
+      s.onload = function() {
+        emailjs.init({ publicKey: "SFfHX0-xDInnD-8g2" });
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
    <!-- Firebase SDK -->
   <script>
     (function() {
@@ -10050,7 +10061,7 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
@@ -10071,24 +10082,55 @@
         return;
       }
 
-      const newUser = {
-        name,
-        email,
-        password,
-        role: 'student',
-        initialTrack: track,
-        createdAt: new Date().toLocaleDateString('pt-BR')
-      };
-      users.push(newUser);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-      db.collection('usuarios').doc(email).set(newUser);
-      const prog = getUserProgress(email);
-      prog.career = track === 'Carreiras Policiais' ? 'PC' : 'ESA';
-      saveUserProgress(email, prog);
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ENVIANDO CÓDIGO...';
+      }
 
-      document.getElementById('register-form').reset();
-      loginUser(newUser);
-      showToast(`Conta criada com sucesso! Bem-vindo à tropa, ${name}!`, 'success');
+      const passcode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      try {
+        await emailjs.send('service_80pqke4', 'template_3wxzr1c', {
+          email: email,
+          passcode: passcode
+        });
+
+        const typedCode = prompt(`Enviamos um código de 6 dígitos para ${email}.\nDigite o código abaixo para confirmar sua conta (verifique também o Spam):`);
+
+        if (!typedCode || typedCode.trim() !== passcode) {
+          showToast('Código incorreto ou cancelado! Cadastro não concluído.', 'error');
+          return;
+        }
+
+        const newUser = {
+          name,
+          email,
+          password,
+          role: 'student',
+          initialTrack: track,
+          createdAt: new Date().toLocaleDateString('pt-BR')
+        };
+        users.push(newUser);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        db.collection('usuarios').doc(email).set(newUser);
+        const prog = getUserProgress(email);
+        prog.career = track === 'Carreiras Policiais' ? 'PC' : 'ESA';
+        saveUserProgress(email, prog);
+
+        document.getElementById('register-form').reset();
+        loginUser(newUser);
+        showToast(`Conta criada com sucesso! Bem-vindo à tropa, ${name}!`, 'success');
+      } catch (err) {
+        console.error('Erro EmailJS:', err);
+        showToast('Erro ao enviar código para este e-mail. Verifique se o endereço está correto.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+      }
     }
 
     function handleLogin(e) {
