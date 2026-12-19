@@ -10150,12 +10150,22 @@
       const passcode = Math.floor(100000 + Math.random() * 900000).toString();
 
       try {
-        await emailjs.send('service_80pqke4', 'template_3wxzrlc', {
-  email: email,
-  passcode: passcode
-}, {
-  publicKey: 'SFfHX0-xDInnD-8g2'
+        const emailRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    service_id: 'service_80pqke4',
+    template_id: 'template_3wxzrlc',
+    user_id: 'SFfHX0-xDInnD-8g2',
+    template_params: {
+      email: email,
+      passcode: passcode
+    }
+  })
 });
+if (!emailRes.ok) {
+  throw new Error(await emailRes.text());
+}
 
         window._emailCooldownUntil = Date.now() + 60000;
         if (submitBtn) {
