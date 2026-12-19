@@ -19,7 +19,7 @@
       const s = document.createElement('script');
       s.src = "https://cdn.jsdelivr." + "net/npm/@emailjs/browser@4/dist/email.min.js";
       s.onload = function() {
-        emailjs.init({ publicKey: "SFHXO-xDlnnD-8g2" });
+        emailjs.init({ publicKey: "SFfHX0-xDlnnD-8g2" });
       };
       document.head.appendChild(s);
     })();
@@ -10095,7 +10095,7 @@
         await emailjs.send('service_80pqke4', 'template_3wxzr1c', {
           email: email,
           passcode: passcode
-         }, { publicKey: 'SFHXO-xDlnnD-8g2' });
+         }, { publicKey: 'SFfHX0-xDlnnD-8g2' });
         const typedCode = prompt(`Enviamos um código de 6 dígitos para ${email}.\nDigite o código abaixo para confirmar sua conta (verifique também o Spam):`);
 
         if (!typedCode || typedCode.trim() !== passcode) {
