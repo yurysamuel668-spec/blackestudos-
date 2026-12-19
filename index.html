@@ -10134,6 +10134,12 @@
         return;
       }
 
+      if (window._emailCooldownUntil && Date.now() < window._emailCooldownUntil) {
+        const secs = Math.ceil((window._emailCooldownUntil - Date.now()) / 1000);
+        showToast(`Aguarde ${secs}s para solicitar outro código.`, 'error');
+        return;
+      }
+
       const submitBtn = e.target.querySelector('button[type="submit"]');
       const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
@@ -10144,16 +10150,32 @@
       const passcode = Math.floor(100000 + Math.random() * 900000).toString();
 
       try {
-        await emailjs.send('service_80pqke4', 'template_3wxzr1c', {
+        await emailjs.send('service_80pqke4', 'template_3mxzr1c', {
           email: email,
           passcode: passcode
-         }, { publicKey: 'SFfHX0-xDlnnD-8g2' });
-        const typedCode = prompt(`Enviamos um código de 6 dígitos para ${email}.\nDigite o código abaixo para confirmar sua conta (verifique também o Spam):`);
+        }, { publicKey: '5F1HXO-xD1nub-8gz' });
+
+        window._emailCooldownUntil = Date.now() + 60000;
+        if (submitBtn) {
+          const timer = setInterval(() => {
+            const left = Math.ceil((window._emailCooldownUntil - Date.now()) / 1000);
+            if (left > 0) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = `AGUARDE ${left}s...`;
+            } else {
+              clearInterval(timer);
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
+          }, 500);
+        }
+
+        const typedCode = prompt(`Enviamos um código de 6 dígitos para ${email}.\nDigite o código abaixo para confirmar sua conta (verifique também o spam):`);
 
         if (!typedCode || typedCode.trim() !== passcode) {
           showToast('Código incorreto ou cancelado! Cadastro não concluído.', 'error');
           return;
-        }
+    }
 
         const newUser = {
           name,
