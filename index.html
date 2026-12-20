@@ -50,7 +50,7 @@
         s2.onload = function() {
           const firebaseConfig = {
             apiKey: "AIzaSyDYNrcpQxstCuyishuHLKlwLZ23h5dH3uc",
-          authDomain: "auth.blackestudos.online",
+            authDomain: "blackestudos-90f56." + "firebaseapp.com",
             projectId: "blackestudos-90f56",
             storageBucket: "blackestudos-90f56.firebasestorage.app",
             messagingSenderId: "1073710245778",
@@ -63,8 +63,6 @@
             s3.src = "https://" + host + "firebase-auth-compat.js";
             s3.onload = function() {
           window.auth = firebase.auth();
-            };
-   document.head.appendChild(s3);
 
       const finalizarEntradaGoogle = (user) => {
         if (window.db) {
