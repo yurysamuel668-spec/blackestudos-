@@ -10157,52 +10157,59 @@ if (!emailRes.ok) {
       } else {
         showToast('Gmail ou senha incorretos. Verifique ou crie sua conta.', 'error');
       }
-    }
-     async function loginWithGoogle() {
+    async function loginWithGoogle() {
   if (!window.auth || !window.firebase) {
     showToast('Carregando sistema de segurança, tente novamente.', 'error');
     return;
   }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    const result = await window.auth.signInWithPopup(provider);
-    const gUser = result.user;
-    const email = (gUser.email || '').trim().toLowerCase();
-    const name = gUser.displayName || email.split('@')[0];
-
-    if (typeof OWNER_ACCOUNT !== 'undefined' && email === OWNER_ACCOUNT.email.toLowerCase()) {
-      loginUser({
-        name: OWNER_ACCOUNT.name,
-        email: OWNER_ACCOUNT.email,
-        role: 'owner'
-      });
-      showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
-      return;
-    }
-
-    const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-    let userObj = users.find(u => (u.email || '').trim().toLowerCase() === email);
-
-    if (!userObj) {
-      userObj = {
-        id: gUser.uid,
-        name: name,
-        email: email,
-        password: '',
-        createdAt: new Date().toISOString()
-      };
-      users.push(userObj);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-    }
-
-    loginUser({ ...userObj, role: 'student' });
-    showToast(`Bem-vindo, ${userObj.name}!`, 'success');
+    await window.auth.signInWithRedirect(provider);
   } catch (error) {
-    if (error.code !== 'auth/popup-closed-by-user') {
-      showToast('Erro ao entrar com Google: ' + (error.message || error.code), 'error');
+    showToast('Erro ao iniciar login Google: ' + (error.message || error.code), 'error');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  if (!window.auth) return;
+  try {
+    const result = await window.auth.getRedirectResult();
+    if (result && result.user) {
+      const gUser = result.user;
+      const email = (gUser.email || '').trim().toLowerCase();
+      const name = gUser.displayName || email.split('@')[0];
+
+      if (typeof OWNER_ACCOUNT !== 'undefined' && email === OWNER_ACCOUNT.email.toLowerCase()) {
+        loginUser({ name: OWNER_ACCOUNT.name, email: OWNER_ACCOUNT.email, role: 'owner' });
+        showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      let userObj = users.find(u => (u.email || '').trim().toLowerCase() === email);
+
+      if (!userObj) {
+        userObj = {
+          id: gUser.uid,
+          name: name,
+          email: email,
+          password: '',
+          createdAt: new Date().toISOString()
+        };
+        users.push(userObj);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      }
+
+      loginUser({ ...userObj, role: 'student' });
+      showToast(`Bem-vindo, ${userObj.name}!`, 'success');
+    }
+  } catch (error) {
+    if (error.code && error.code !== 'auth/popup-closed-by-user') {
+      showToast('Erro Google: ' + (error.message || error.code), 'error');
     }
   }
-    }
+});
     function quickLogin(type) {
       if (type === 'student') {
         const demoStudent = { name: 'Recruta Silva', email: 'aluno.demo@gmail.com', role: 'student' };
