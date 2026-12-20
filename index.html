@@ -62,34 +62,76 @@
           const s3 = document.createElement('script');
             s3.src = "https://" + host + "firebase-auth-compat.js";
             s3.onload = function() {
-                window.auth = firebase.auth();
-            };
-            document.head.appendChild(s3);
+          window.auth = firebase.auth();
 
-            window.loginComGoogle = function() {
-                if (!window.auth) {
-                    alert("Carregando sistema de segurança, tente novamente em 2 segundos.");
-                    return;
-                }
-                const provider = new firebase.auth.GoogleAuthProvider();
-                window.auth.signInWithPopup(provider)
-                    .then((result) => {
-                        const user = result.user;
-                        window.db.collection("users").doc(user.uid).set({
-                            nome: user.displayName,
-                            email: user.email,
-                            foto: user.photoURL,
-                            ultimoAcesso: new Date().toISOString()
-                        }, { merge: true });
+      const finalizarEntradaGoogle = (user) => {
+        if (window.db) {
+          window.db.collection("users").doc(user.uid).set({
+            nome: user.displayName,
+            email: user.email,
+            foto: user.photoURL,
+            ultimoAcesso: new Date().toISOString()
+          }, { merge: true });
+        }
+        const authEl = document.getElementById("auth-screen");
+        const appEl = document.getElementById("app-screen");
+        if (authEl) authEl.classList.add("hidden");
+        if (appEl) appEl.classList.remove("hidden");
+      };
 
-                        document.getElementById("auth-screen").classList.add("hidden");
-                        document.getElementById("app-screen").classList.remove("hidden");
-                    })
-                    .catch((error) => {
-                        console.error("Erro no login Google:", error);
-                        alert("Não foi possível entrar com o Google: " + error.message);
-                    });
-            };
+      window.auth.getRedirectResult()
+        .then((result) => {
+          if (result && result.user) {
+            finalizarEntradaGoogle(result.user);
+          }
+        })
+        .catch((error) => {
+          if (error && error.code !== "auth/popup-closed-by-user") {
+            console.error("Erro no redirect Google:", error);
+          }
+        });
+    };
+    document.head.appendChild(s3);
+
+    window.loginComGoogle = function() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+      const isInApp = /Instagram|TikTok|BytedanceWebview|musical_ly|FBAN|FBAV|Line|Snapchat/i.test(ua);
+
+      if (isInApp) {
+        alert(
+          'O login com Google é bloqueado dentro do navegador do Instagram ou TikTok.\n\n' +
+          'Toque nos três pontinhos (•••) no canto da tela e escolha "Abrir no navegador" (Safari ou Chrome) para entrar.'
+        );
+        return;
+      }
+
+      if (!window.auth) {
+        alert("Carregando sistema de segurança, tente novamente em 2 segundos.");
+        return;
+      }
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      window.auth.signInWithPopup(provider)
+        .then((result) => {
+          if (result && result.user) {
+            finalizarEntradaGoogle(result.user);
+          }
+        })
+        .catch((error) => {
+          if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
+            window.auth.signInWithRedirect(provider).catch((redirErr) => {
+              alert("Não foi possível entrar com o Google: " + redirErr.message);
+            });
+            return;
+          }
+          if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
+            console.error("Erro no login Google:", error);
+            alert("Não foi possível entrar com o Google: " + error.message);
+          }
+        });
+    };
         };
         document.head.appendChild(s2);
       };
