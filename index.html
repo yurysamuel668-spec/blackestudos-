@@ -15,6 +15,12 @@
     display: none !important;
     visibility: hidden !important;
   }
+    body.modo-admin #sidebar {
+    display: flex !important;
+  }
+  body.modo-admin header button {
+    display: inline-flex !important;
+  }
   </style>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   
@@ -12230,5 +12236,12 @@ el.style.color = '#ffffff';
     if (window.lucide) lucide.createIcons();
   });
 </script>
+  <script>
+  setInterval(() => {
+    if (document.body.innerText.includes('Painel de Comando do Dono')) {
+      document.body.classList.add('modo-admin');
+    }
+  }, 1000);
+  </script>
 </body>
 </html>
