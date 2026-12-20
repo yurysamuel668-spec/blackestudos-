@@ -384,7 +384,10 @@
     <div id="lights-off-overlay" onclick="toggleLightsOff(false)" class="fixed inset-0 bg-black/90 z-30 hidden focus-backdrop"></div>
 
     <!-- SIDEBAR (MENU LATERAL) -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-obsidian-900 border-r border-obsidian-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col justify-between">
+    <aside
+  id="sidebar"
+  class="hidden fixed inset-y-0 left-0 z-40 w-72 bg-obsidian-900 border-r border-obsidian-800"
+>
       <div>
         <!-- Logo Topo Sidebar -->
         <div class="p-5 border-b border-obsidian-800 flex items-center justify-between">
@@ -506,8 +509,10 @@
       <header class="sticky top-0 z-20 bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-800 px-4 sm:px-6 py-3.5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-obsidian-850 border border-obsidian-700 text-zinc-300">
-              <i data-lucide="menu" class="w-5 h-5"></i>
+            <button
+  type="button"
+  class="hidden"
+>
             </button>
             <div>
               <span class="text-[10px] uppercase tracking-widest text-zinc-500 font-bold block">Trilha de Preparação</span>
