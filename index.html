@@ -1384,7 +1384,7 @@
     const OWNER_ACCOUNT = {
       name: 'Yury Samuel (Dono)',
       email: 'Yurysamuel70@gmail.com',
-      password: 'Black@09'
+    
     };
 
     // Conteúdo Inicial Rico (Forças Armadas + Carreiras Policiais + Provas em PDF)
@@ -10113,21 +10113,29 @@ if (!emailRes.ok) {
         }
       }
     }
+   async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value.trim();
 
-    function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value.trim();
-
-      if (email === OWNER_ACCOUNT.email.toLowerCase() && password === OWNER_ACCOUNT.password) {
-        loginUser({
-          name: OWNER_ACCOUNT.name,
-          email: OWNER_ACCOUNT.email,
-          role: 'owner'
-        });
-        showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
-        return;
-      }
+  if (email === OWNER_ACCOUNT.email.toLowerCase()) {
+    if (!window.auth) {
+      showToast('Carregando sistema de segurança, tente novamente.', 'error');
+      return;
+    }
+    try {
+      await window.auth.signInWithEmailAndPassword(email, password);
+      loginUser({
+        name: OWNER_ACCOUNT.name,
+        email: OWNER_ACCOUNT.email,
+        role: 'owner'
+      });
+      showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
+    } catch (error) {
+      showToast('Senha incorreta ou acesso negado.', 'error');
+    }
+    return;
+  }
 
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
       const found = users.find(
