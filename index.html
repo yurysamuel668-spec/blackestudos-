@@ -10158,16 +10158,71 @@ if (!emailRes.ok) {
         showToast('Gmail ou senha incorretos. Verifique ou crie sua conta.', 'error');
       }
     async function loginWithGoogle() {
+  const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+  const isInApp = /Instagram|TikTok|BytedanceWebview|musical_ly|FBAN|FBAV|Line|Snapchat/i.test(ua);
+
+  if (isInApp) {
+    alert(
+      'O login com Google é bloqueado dentro do navegador do Instagram ou TikTok.\n\n' +
+      'Toque nos três pontinhos (•••) no canto da tela e escolha "Abrir no navegador" (Safari ou Chrome) para entrar.'
+    );
+    return;
+  }
+
   if (!window.auth || !window.firebase) {
     showToast('Carregando sistema de segurança, tente novamente.', 'error');
     return;
   }
+
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+
+  const finalizarLoginGoogle = (gUser) => {
+    const email = (gUser.email || '').trim().toLowerCase();
+    const name = gUser.displayName || email.split('@')[0];
+
+    if (typeof OWNER_ACCOUNT !== 'undefined' && email === OWNER_ACCOUNT.email.toLowerCase()) {
+      loginUser({ name: OWNER_ACCOUNT.name, email: OWNER_ACCOUNT.email, role: 'owner' });
+      showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+    let userObj = users.find(u => (u.email || '').trim().toLowerCase() === email);
+
+    if (!userObj) {
+      userObj = {
+        id: gUser.uid,
+        name: name,
+        email: email,
+        password: '',
+        createdAt: new Date().toISOString()
+      };
+      users.push(userObj);
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    loginUser({ ...userObj, role: 'student' });
+    showToast(`Bem-vindo, ${userObj.name}!`, 'success');
+  };
+
   try {
-    await window.auth.signInWithRedirect(provider);
+    const result = await window.auth.signInWithPopup(provider);
+    if (result && result.user) {
+      finalizarLoginGoogle(result.user);
+    }
   } catch (error) {
-    showToast('Erro ao iniciar login Google: ' + (error.message || error.code), 'error');
+    if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+      try {
+        await window.auth.signInWithRedirect(provider);
+      } catch (redirError) {
+        showToast('Erro ao iniciar login Google: ' + (redirError.message || redirError.code), 'error');
+      }
+      return;
+    }
+    if (error.code && error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+      showToast('Erro Google: ' + (error.message || error.code), 'error');
+    }
   }
 }
 
