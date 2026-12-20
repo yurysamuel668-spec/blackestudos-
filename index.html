@@ -113,24 +113,22 @@
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
 
-      window.auth.signInWithPopup(provider)
-        .then((result) => {
-          if (result && result.user) {
-            finalizarEntradaGoogle(result.user);
-          }
-        })
-        .catch((error) => {
-          if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
-            window.auth.signInWithRedirect(provider).catch((redirErr) => {
-              alert("Não foi possível entrar com o Google: " + redirErr.message);
-            });
-            return;
-          }
-          if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
-            console.error("Erro no login Google:", error);
-            alert("Não foi possível entrar com o Google: " + error.message);
-          }
-        });
+window.auth.signInWithPopup(provider)
+  .then((result) => {
+    if (result && result.user) {
+      finalizarEntradaGoogle(result.user);
+    }
+  })
+  .catch((error) => {
+    if (error.code === "auth/popup-blocked") {
+      alert("Seu navegador bloqueou a janela do Google. Permita pop-ups para este site e tente novamente.");
+      return;
+    }
+    if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
+      console.error("Erro no login Google:", error);
+      alert("Não foi possível entrar com o Google: " + error.message);
+    }
+  });
     };
         };
         document.head.appendChild(s2);
