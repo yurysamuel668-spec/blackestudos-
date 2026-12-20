@@ -11655,38 +11655,8 @@ function carregarComunidade() {
   </script>
   <!-- DECORAÇÃO DE NATAL -->
 <script>
-(function() {
-  const style = document.createElement('style');
-  style.innerHTML = `
-    .floco-natal {
-      position: fixed;
-      top: -10px;
-      color: #ffffff;
-      user-select: none;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.45;
-      animation: cairNeve linear infinite;
-    }
-    @keyframes cairNeve {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(105vh) rotate(360deg); }
-    }
-  `;
-  document.head.appendChild(style);
 
-  const simbolos = ['❄', '❅', '•'];
-  for (let i = 0; i < 28; i++) {
-    const floco = document.createElement('div');
-    floco.className = 'floco-natal';
-    floco.innerText = simbolos[Math.floor(Math.random() * simbolos.length)];
-    floco.style.left = Math.random() * 100 + 'vw';
-    floco.style.fontSize = (Math.random() * 10 + 8) + 'px';
-    floco.style.animationDuration = (Math.random() * 6 + 6) + 's';
-    floco.style.animationDelay = (Math.random() * 5) + 's';
-    document.body.appendChild(floco);
-  }
-})();
+  
 </script>
   <!-- GORRINHO E FAIXA DE NATAL -->
 <script>
