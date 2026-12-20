@@ -63,6 +63,8 @@
             s3.src = "https://" + host + "firebase-auth-compat.js";
             s3.onload = function() {
           window.auth = firebase.auth();
+            };
+   document.head.appendChild(s3);
 
       const finalizarEntradaGoogle = (user) => {
         if (window.db) {
