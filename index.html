@@ -10132,7 +10132,7 @@ if (!emailRes.ok) {
       });
       showToast('Bem-vindo ao Painel do Dono, Yury!', 'gold');
     } catch (error) {
-      showToast('Senha incorreta ou acesso negado.', 'error');
+      showToast('Erro Firebase: ' + (error.code || error.message), 'error');
     }
     return;
   }
